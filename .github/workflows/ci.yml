@@ -42,8 +42,8 @@ jobs:
       - name: TypeScript typecheck
         run: npx tsc --noEmit
 
-      - name: Security & validation unit tests
-        run: npx tsx --test "tests/security-and-validation.test.ts"
+      - name: Security, validation & onboarding unit tests
+        run: npx tsx --test "tests/*.test.ts"
 
       - name: Production build
         run: npm run build

@@ -3,6 +3,7 @@ import { ArrowRight, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
 import { NewYearMidnightBackdrop } from "@/components/cinema/NewYearMidnightBackdrop";
 import { CinemaTiltCard } from "@/components/cinema/CinemaInteractiveCard";
 import { CinemaMagnetic, PolyChamferCard } from "@/components/cinema/PolymorphicPrimitives";
+import { ReplayTutorialButton } from "@/components/onboarding/ReplayTutorialButton";
 
 const STEPS = [
   {
@@ -105,7 +106,7 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        <div className="mt-12 text-center">
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-3 text-center">
           <CinemaMagnetic>
             <Link
               href="/auth/login"
@@ -115,6 +116,7 @@ export default function HowItWorksPage() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </CinemaMagnetic>
+          <ReplayTutorialButton />
         </div>
       </section>
     </div>

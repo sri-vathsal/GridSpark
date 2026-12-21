@@ -3,6 +3,7 @@ import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { TopNav } from "@/components/layout/TopNav";
 import { CinemaPageTransition } from "@/components/cinema/CinemaPageTransition";
+import { OnboardingTutorial } from "@/components/onboarding/OnboardingTutorial";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -85,6 +86,7 @@ export default function RootLayout({
             <CinemaPageTransition>{children}</CinemaPageTransition>
           </main>
         </div>
+        <OnboardingTutorial />
       </body>
     </html>
   );

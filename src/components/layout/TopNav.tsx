@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Crown,
   Gift,
+  HelpCircle,
   Loader2,
   LogOut,
   Menu,
@@ -20,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { SHARED_NAV_ITEMS } from "@/lib/editions";
+import { dispatchOpenTutorial } from "@/lib/onboarding";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
@@ -447,6 +449,7 @@ export function TopNav() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[78px] lg:px-8">
         <Link
           href="/"
+          data-tour="nav-brand"
           className={`font-display flex shrink-0 items-center gap-1.5 text-lg font-semibold tracking-wide focus-visible:outline-2 focus-visible:outline-offset-4 sm:text-xl ${
             isChristmas ? "text-[#fbe8c2]" : "italic text-white"
           } ${focusOutline}`}
@@ -465,32 +468,75 @@ export function TopNav() {
           aria-label="Primary navigation"
           className="hidden items-center gap-1.5 lg:flex"
         >
-          {navItems.map((item) => {
-            const active = isRouteActive(item.href);
-            const activeClass = isChristmas
-              ? "christmas-nav-pill-active text-[#fff6e5]"
-              : "nav-pill-active text-white";
-            const inactiveClass = isChristmas
-              ? "text-[#fff4e0]/90 hover:bg-white/5 hover:text-[#fde8bd]"
-              : "text-slate-200/85 hover:bg-white/5 hover:text-white";
+          <div data-tour="nav-editions" className="flex items-center gap-1.5">
+            {navItems
+              .filter((item) => item.edition !== null)
+              .map((item) => {
+                const active = isRouteActive(item.href);
+                const activeClass = isChristmas
+                  ? "christmas-nav-pill-active text-[#fff6e5]"
+                  : "nav-pill-active text-white";
+                const inactiveClass = isChristmas
+                  ? "text-[#fff4e0]/90 hover:bg-white/5 hover:text-[#fde8bd]"
+                  : "text-slate-200/85 hover:bg-white/5 hover:text-white";
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutline} ${
-                  active ? activeClass : inactiveClass
-                }`}
-              >
-                {renderNavIcon(item.label, isChristmas)}
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutline} ${
+                      active ? activeClass : inactiveClass
+                    }`}
+                  >
+                    {renderNavIcon(item.label, isChristmas)}
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+          </div>
+          {navItems
+            .filter((item) => item.edition === null)
+            .map((item) => {
+              const active = isRouteActive(item.href);
+              const activeClass = isChristmas
+                ? "christmas-nav-pill-active text-[#fff6e5]"
+                : "nav-pill-active text-white";
+              const inactiveClass = isChristmas
+                ? "text-[#fff4e0]/90 hover:bg-white/5 hover:text-[#fde8bd]"
+                : "text-slate-200/85 hover:bg-white/5 hover:text-white";
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  data-tour={item.href === "/friends" ? "nav-friends" : undefined}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutline} ${
+                    active ? activeClass : inactiveClass
+                  }`}
+                >
+                  {renderNavIcon(item.label, isChristmas)}
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div data-tour="nav-auth" className="flex shrink-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={dispatchOpenTutorial}
+            title="Replay tutorial"
+            aria-label="Replay tutorial"
+            className={`hidden h-9 w-9 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 sm:inline-flex ${focusOutline} ${
+              isChristmas
+                ? "border-[#e6bc73]/40 bg-[#420711]/75 text-[#fbe8c2] hover:border-[#f5d594]"
+                : "border-white/15 bg-white/5 text-slate-200 hover:border-violet-400/60 hover:text-white"
+            }`}
+          >
+            <HelpCircle className="h-4 w-4" aria-hidden="true" />
+          </button>
           {user ? (
             <>
               <div ref={notifMenuRef} className="relative">
@@ -726,6 +772,23 @@ export function TopNav() {
                     <button
                       type="button"
                       role="menuitem"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        dispatchOpenTutorial();
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-100 transition hover:bg-white/10"
+                    >
+                      <HelpCircle
+                        className={`h-4 w-4 ${
+                          isChristmas ? "text-[#f5d594]" : "text-[#a78bfa]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>Replay Tutorial</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
                       onClick={handleSignOut}
                       className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-rose-200 transition hover:bg-white/10"
                     >
@@ -829,6 +892,22 @@ export function TopNav() {
               );
             })}
             <div className="mt-2 border-t border-white/10 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  dispatchOpenTutorial();
+                }}
+                className="mb-1.5 flex w-full items-center gap-2.5 rounded-full px-4 py-2 text-left text-sm font-medium text-slate-100 hover:bg-white/5"
+              >
+                <HelpCircle
+                  className={`h-4 w-4 ${
+                    isChristmas ? "text-[#f5d594]" : "text-[#a78bfa]"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>Replay Tutorial</span>
+              </button>
               {user ? (
                 <div className="flex flex-col gap-1.5">
                   <Link
