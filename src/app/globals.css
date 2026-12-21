@@ -1,0 +1,895 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #07091b;
+  --bg-canvas-elevated: #0e1030;
+  --text-primary: #ffffff;
+  --text-secondary: #d8d4f2;
+  --text-muted: #b4afd6;
+  --accent-primary: #7c3aed;
+  --accent-secondary: #c4b5fd;
+  --accent-cyan: #38bdf8;
+  --accent-gold: #fde68a;
+  --glass-bg: rgba(18, 14, 44, 0.62);
+  --glass-border: rgba(192, 132, 252, 0.42);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.nav-pill-active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.85), rgba(79, 70, 229, 0.78));
+  border: 1px solid rgba(216, 180, 254, 0.75);
+  color: #ffffff;
+  box-shadow:
+    0 0 22px rgba(139, 92, 246, 0.62),
+    0 0 10px rgba(56, 189, 248, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.newyear-hero-cta {
+  background: linear-gradient(90deg, #9333ea 0%, #6366f1 52%, #3b82f6 100%);
+  color: #ffffff;
+  border: 1px solid rgba(216, 180, 254, 0.85);
+  box-shadow:
+    0 0 32px rgba(139, 92, 246, 0.68),
+    0 0 18px rgba(56, 189, 248, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.newyear-card {
+  background: linear-gradient(
+    180deg,
+    rgba(28, 20, 62, 0.66) 0%,
+    rgba(12, 11, 34, 0.84) 100%
+  );
+  border: 1px solid rgba(192, 132, 252, 0.42);
+  box-shadow:
+    0 16px 38px rgba(4, 5, 18, 0.72),
+    0 0 24px rgba(139, 92, 246, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px);
+}
+
+.newyear-card:hover {
+  border-color: rgba(221, 214, 254, 0.82);
+  box-shadow:
+    0 20px 44px rgba(4, 5, 18, 0.82),
+    0 0 34px rgba(168, 85, 247, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.newyear-card-cta {
+  background: linear-gradient(90deg, #f3e8ff 0%, #c4b5fd 55%, #93c5fd 100%);
+  color: #151030;
+  box-shadow:
+    0 4px 18px rgba(167, 139, 250, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 4.2s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-twinkle,
+  .animate-float-slow,
+  .animate-snowfall,
+  .cinema-scene-enter,
+  .cinema-title-reveal,
+  .cinema-beat-1,
+  .cinema-beat-2,
+  .cinema-beat-3,
+  .cinema-beat-4,
+  .cinema-mountain-reveal,
+  .cinema-skyline-reveal,
+  .cinema-fog-band,
+  .cinema-ray-sweep,
+  .cinema-christmas-opening,
+  .cinema-newyear-opening,
+  .cinema-opening-curtain,
+  .cinema-video-reveal {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .cinema-opening-curtain {
+    display: none !important;
+  }
+  .cinema-ornament-sway {
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   Christmas Edition Scoped Styles (Midnight Winter Palette)
+   ========================================================= */
+
+.christmas-header {
+  background: linear-gradient(
+    180deg,
+    #420711 0%,
+    #580d1a 55%,
+    #3a060f 100%
+  );
+  border-bottom: 1px solid rgba(230, 188, 115, 0.28);
+  box-shadow: 0 6px 24px rgba(20, 2, 6, 0.62);
+}
+
+.christmas-nav-pill-active {
+  background: linear-gradient(180deg, rgba(168, 42, 60, 0.88) 0%, rgba(108, 15, 29, 0.94) 100%);
+  border: 1px solid rgba(246, 206, 138, 0.72);
+  box-shadow:
+    0 0 18px rgba(241, 182, 102, 0.32),
+    inset 0 1px 0 rgba(255, 238, 205, 0.32);
+}
+
+.christmas-login-pill {
+  background: rgba(66, 7, 17, 0.74);
+  border: 1px solid rgba(232, 197, 135, 0.62);
+  color: #fff6e5;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.16);
+}
+
+.christmas-gold-cta {
+  background: linear-gradient(180deg, #fce6b0 0%, #f1ca78 55%, #deab52 100%);
+  color: #240a0e;
+  border: 1px solid rgba(255, 244, 214, 0.82);
+  box-shadow:
+    0 6px 20px rgba(230, 179, 98, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.68);
+}
+
+.christmas-card-burgundy {
+  background: linear-gradient(160deg, rgba(102, 14, 29, 0.86) 0%, rgba(62, 6, 15, 0.92) 100%);
+  border: 1.5px solid rgba(235, 194, 122, 0.62);
+  box-shadow:
+    0 18px 40px rgba(20, 2, 6, 0.72),
+    0 0 24px rgba(168, 42, 60, 0.2),
+    inset 0 1px 0 rgba(255, 236, 205, 0.24);
+}
+
+.christmas-card-burgundy:hover {
+  border-color: rgba(251, 227, 164, 0.9);
+  box-shadow:
+    0 22px 46px rgba(20, 2, 6, 0.82),
+    0 0 32px rgba(241, 202, 120, 0.28),
+    inset 0 1px 0 rgba(255, 244, 220, 0.34);
+}
+
+.christmas-card-green {
+  background: linear-gradient(165deg, rgba(13, 66, 45, 0.86) 0%, rgba(6, 35, 23, 0.92) 100%);
+  border: 1.5px solid rgba(235, 194, 122, 0.62);
+  box-shadow:
+    0 18px 40px rgba(4, 16, 10, 0.72),
+    0 0 24px rgba(16, 108, 72, 0.2),
+    inset 0 1px 0 rgba(220, 252, 231, 0.2);
+}
+
+.christmas-card-green:hover {
+  border-color: rgba(251, 227, 164, 0.9);
+  box-shadow:
+    0 22px 46px rgba(4, 16, 10, 0.82),
+    0 0 32px rgba(241, 202, 120, 0.28),
+    inset 0 1px 0 rgba(255, 244, 220, 0.32);
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-8px) translateX(0px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(42px) translateX(6px);
+    opacity: 0;
+  }
+}
+
+.animate-snowfall {
+  animation: snowfall 6.5s ease-in-out infinite;
+}
+
+/* =========================================================
+   Hollywood-Style Cinematic Scenes, Transitions & Depth Glow
+   ========================================================= */
+
+@keyframes cinemaSceneEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.984) translateY(8px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes cinemaTitleReveal {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.06em;
+    transform: translateY(14px) scale(0.97);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: -0.015em;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes cinemaBeatIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cinemaLayerRise {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cinemaDarkCurtain {
+  0% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes cinemaOpeningCurtainFade {
+  0% {
+    opacity: 0.92;
+  }
+  30% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cinemaVideoReveal {
+  0% {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cinemaFogDrift {
+  0%,
+  100% {
+    transform: translateX(-3%) scaleX(1.02);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(3%) scaleX(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes cinemaRaySweep {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(6px) scale(1.04);
+  }
+}
+
+@keyframes cinemaOrnamentSway {
+  0%,
+  100% {
+    rotate: -2.5deg;
+  }
+  50% {
+    rotate: 2.5deg;
+  }
+}
+
+.cinema-scene-enter {
+  animation: cinemaSceneEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinema-title-reveal {
+  animation: cinemaTitleReveal 0.82s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cinema-christmas-opening,
+.cinema-newyear-opening {
+  animation: cinemaDarkCurtain 0.95s ease-out both;
+}
+
+.cinema-opening-curtain {
+  animation: cinemaOpeningCurtainFade 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cinema-video-reveal {
+  animation: cinemaVideoReveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cinema-mountain-reveal,
+.cinema-skyline-reveal {
+  animation: cinemaLayerRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.cinema-beat-1 {
+  animation: cinemaBeatIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+.cinema-beat-2 {
+  animation: cinemaBeatIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+.cinema-beat-3 {
+  animation: cinemaBeatIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+.cinema-beat-4 {
+  animation: cinemaBeatIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+}
+
+.cinema-fog-band {
+  animation: cinemaFogDrift 14s ease-in-out infinite;
+}
+
+.cinema-ray-sweep {
+  animation: cinemaRaySweep 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinema-ornament-sway {
+    animation: cinemaOrnamentSway 4.8s ease-in-out infinite;
+  }
+}
+
+.christmas-gold-cta,
+.newyear-hero-cta,
+.newyear-card-cta {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease, filter 0.22s ease, box-shadow 0.22s ease;
+}
+
+.christmas-gold-cta::after,
+.newyear-hero-cta::after,
+.newyear-card-cta::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -80%;
+  width: 55%;
+  transform: skewX(-24deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.christmas-gold-cta:hover::after,
+.newyear-hero-cta:hover::after,
+.newyear-card-cta:hover::after {
+  transform: translateX(340%) skewX(-24deg);
+}
+
+/* ============================================================
+   POLYMORPHIC UI SYSTEM — Dear 2027
+   GPU-friendly transforms, organic silhouettes, sculpted vaults,
+   chamfered obsidian monoliths & circular orbital displays
+   ============================================================ */
+
+@keyframes polyFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes polyFloatAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+@keyframes polyOrbSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.poly-float-slow {
+  animation: polyFloatSlow 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.poly-float-alt {
+  animation: polyFloatAlt 8.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.poly-orb-spin {
+  animation: polyOrbSpin 28s linear infinite;
+  will-change: transform;
+}
+
+/* Floating Navigation Capsule */
+.poly-nav-shell {
+  position: relative;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 18px 42px -18px rgba(3, 6, 20, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+}
+
+.poly-nav-shell-christmas {
+  background: linear-gradient(
+    115deg,
+    rgba(66, 7, 17, 0.88) 0%,
+    rgba(88, 13, 26, 0.86) 55%,
+    rgba(58, 6, 15, 0.9) 100%
+  );
+  border-color: rgba(230, 188, 115, 0.38);
+  box-shadow:
+    0 18px 44px -18px rgba(24, 2, 6, 0.9),
+    0 0 28px -12px rgba(168, 42, 60, 0.34),
+    inset 0 1px 0 rgba(255, 236, 200, 0.24);
+}
+
+.poly-nav-shell-newyear {
+  background: linear-gradient(
+    115deg,
+    rgba(8, 12, 34, 0.84) 0%,
+    rgba(22, 20, 56, 0.82) 55%,
+    rgba(12, 18, 44, 0.86) 100%
+  );
+  border-color: rgba(192, 132, 252, 0.36);
+  box-shadow:
+    0 18px 44px -18px rgba(3, 5, 20, 0.92),
+    0 0 30px -12px rgba(139, 92, 246, 0.38),
+    inset 0 1px 0 rgba(221, 214, 254, 0.26);
+}
+
+/* Tactile 3D Button / Interactive Object */
+.poly-btn-3d {
+  position: relative;
+  transform: translate3d(0, 0, 0);
+  box-shadow:
+    0 10px 22px -10px rgba(0, 0, 0, 0.65),
+    0 3px 0 0 rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    filter 0.22s ease;
+}
+
+.poly-btn-3d:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow:
+    0 16px 30px -10px rgba(0, 0, 0, 0.72),
+    0 5px 0 0 rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52);
+}
+
+.poly-btn-3d:active {
+  transform: translate3d(0, 2px, 0);
+  box-shadow:
+    0 4px 12px -6px rgba(0, 0, 0, 0.65),
+    0 1px 0 0 rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* ------------------------------------------------------------
+   CHRISTMAS POLYMORPHIC SURFACES (Midnight Winter Glassmorphism)
+   ------------------------------------------------------------ */
+
+.poly-snow-island {
+  position: relative;
+  border-radius: 28px;
+  border: 1px solid rgba(235, 194, 122, 0.52);
+  background: linear-gradient(150deg, rgba(13, 66, 45, 0.92) 0%, rgba(6, 35, 23, 0.95) 100%);
+  box-shadow:
+    0 18px 38px -20px rgba(8, 18, 12, 0.72),
+    inset 0 1px 0 rgba(255, 236, 200, 0.22);
+}
+
+.poly-snow-arch {
+  position: relative;
+  border-radius: 28px;
+  border: 1px solid rgba(235, 194, 122, 0.52);
+  background: linear-gradient(165deg, rgba(13, 66, 45, 0.92) 0%, rgba(6, 35, 23, 0.95) 100%);
+  box-shadow:
+    0 18px 38px -20px rgba(4, 16, 10, 0.72),
+    inset 0 1px 0 rgba(255, 236, 200, 0.22);
+}
+
+.poly-snow-drift {
+  position: relative;
+  border-radius: 24px;
+  border: 1px solid rgba(235, 194, 122, 0.48);
+  background: linear-gradient(155deg, rgba(13, 66, 45, 0.9) 0%, rgba(6, 35, 23, 0.94) 100%);
+  box-shadow:
+    0 16px 34px -18px rgba(4, 16, 10, 0.7),
+    inset 0 1px 0 rgba(255, 236, 200, 0.2);
+}
+
+.poly-snow-parchment {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(235, 194, 122, 0.5);
+  background: linear-gradient(155deg, rgba(13, 66, 45, 0.9) 0%, rgba(6, 35, 23, 0.95) 100%);
+  box-shadow:
+    0 16px 34px -18px rgba(4, 16, 10, 0.72),
+    inset 0 1px 0 rgba(255, 236, 200, 0.22);
+}
+
+.poly-medallion-disc {
+  position: relative;
+  border-radius: 50%;
+  border: 1.5px solid rgba(246, 206, 138, 0.68);
+  background: linear-gradient(160deg, rgba(102, 14, 29, 0.92) 0%, rgba(58, 6, 16, 0.96) 100%);
+  box-shadow:
+    0 12px 26px -14px rgba(20, 2, 6, 0.75),
+    inset 0 1px 4px rgba(255, 236, 200, 0.26);
+}
+
+.poly-gift-vault {
+  position: relative;
+  border-radius: 24px;
+  border: 1px solid rgba(235, 194, 122, 0.54);
+  background: linear-gradient(160deg, rgba(13, 66, 45, 0.92) 0%, rgba(6, 35, 23, 0.96) 100%);
+  box-shadow:
+    0 18px 38px -20px rgba(4, 16, 10, 0.75),
+    inset 0 1px 0 rgba(255, 236, 200, 0.22);
+}
+
+/* ------------------------------------------------------------
+   NEW YEAR POLYMORPHIC SURFACES (Midnight Futuristic)
+   ------------------------------------------------------------ */
+
+.poly-midnight-capsule {
+  position: relative;
+  border-radius: 40px 16px 40px 16px / 20px 40px 20px 40px;
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  background:
+    radial-gradient(circle at 14% 14%, rgba(56, 189, 248, 0.14), transparent 46%),
+    radial-gradient(circle at 88% 82%, rgba(139, 92, 246, 0.24), transparent 52%),
+    linear-gradient(145deg, rgba(20, 16, 52, 0.84) 0%, rgba(7, 9, 27, 0.92) 100%);
+  box-shadow:
+    0 24px 52px -22px rgba(2, 4, 18, 0.92),
+    0 0 30px -16px rgba(139, 92, 246, 0.36),
+    inset 0 1px 0 rgba(221, 214, 254, 0.24);
+}
+
+.poly-midnight-arch {
+  position: relative;
+  border-radius: 140px 140px 30px 30px / 96px 96px 26px 26px;
+  border: 1px solid rgba(167, 139, 250, 0.42);
+  background:
+    radial-gradient(circle at 50% 8%, rgba(139, 92, 246, 0.2), transparent 55%),
+    linear-gradient(175deg, rgba(22, 18, 62, 0.88) 0%, rgba(7, 9, 27, 0.94) 100%);
+  box-shadow:
+    0 26px 56px -24px rgba(2, 4, 18, 0.92),
+    inset 0 1px 0 rgba(221, 214, 254, 0.26);
+}
+
+.poly-chamfer-frame {
+  filter: drop-shadow(0 20px 28px rgba(2, 4, 16, 0.72));
+}
+
+.poly-chamfer-panel {
+  clip-path: polygon(
+    22px 0%,
+    100% 0%,
+    100% calc(100% - 22px),
+    calc(100% - 22px) 100%,
+    0% 100%,
+    0% 22px
+  );
+  background:
+    linear-gradient(135deg, rgba(192, 132, 252, 0.5) 0%, rgba(56, 189, 248, 0.38) 50%, rgba(139, 92, 246, 0.48) 100%);
+  padding: 1px;
+}
+
+.poly-chamfer-inner {
+  clip-path: polygon(
+    21px 0%,
+    100% 0%,
+    100% calc(100% - 21px),
+    calc(100% - 21px) 100%,
+    0% 100%,
+    0% 21px
+  );
+  background:
+    radial-gradient(circle at 20% 15%, rgba(139, 92, 246, 0.18), transparent 50%),
+    linear-gradient(155deg, rgba(18, 16, 52, 0.92) 0%, rgba(7, 9, 27, 0.96) 100%);
+}
+
+.poly-hex-badge {
+  clip-path: polygon(25% 4%, 75% 4%, 98% 50%, 75% 96%, 25% 96%, 2% 50%);
+}
+
+.poly-orbital-pill {
+  position: relative;
+  border-radius: 44px 44px 20px 44px / 32px 44px 24px 36px;
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  background:
+    radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.18), transparent 52%),
+    linear-gradient(142deg, rgba(20, 16, 54, 0.88) 0%, rgba(7, 9, 27, 0.94) 100%);
+  box-shadow:
+    0 22px 48px -22px rgba(2, 4, 18, 0.92),
+    inset 0 1px 0 rgba(221, 214, 254, 0.26);
+}
+
+.poly-input {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom-color: rgba(247, 209, 138, 0.36);
+  background: rgba(5, 8, 24, 0.42);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.poly-input:focus {
+  outline: none;
+  border-color: rgba(247, 209, 138, 0.65);
+  background: rgba(9, 12, 32, 0.62);
+  box-shadow:
+    0 0 0 3px rgba(247, 209, 138, 0.14),
+    inset 0 2px 10px rgba(0, 0, 0, 0.32);
+}
+
+@media (max-width: 767px) {
+  .poly-float-slow,
+  .poly-float-alt {
+    animation-duration: 11s;
+  }
+  .poly-chamfer-frame {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poly-float-slow,
+  .poly-float-alt,
+  .poly-orb-spin {
+    animation: none !important;
+    transform: none !important;
+  }
+  .poly-btn-3d,
+  .poly-btn-3d:hover,
+  .poly-btn-3d:active {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* =====================================================================
+   CHRISTMAS UNBOXING — 3D-Inspired Gift Unwrapping Choreography
+   ===================================================================== */
+
+@keyframes gift-glow-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes gift-bow-untie {
+  0% {
+    transform: translate(-50%, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(-50%, -14px) scale(1.18) rotate(-8deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -44px) scale(0.75) rotate(16deg);
+    opacity: 0;
+  }
+}
+
+@keyframes gift-ribbon-slide-v {
+  0% {
+    transform: translateX(-50%) scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) translateY(-28px) scaleY(0.15);
+    opacity: 0;
+  }
+}
+
+@keyframes gift-ribbon-slide-h {
+  0% {
+    transform: translateY(-50%) scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-50%) scaleX(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes gift-lid-open {
+  0% {
+    transform: perspective(700px) rotateX(0deg) translateY(0);
+    opacity: 1;
+  }
+  40% {
+    transform: perspective(700px) rotateX(-22deg) translateY(-18px);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(700px) rotateX(-78deg) translateY(-68px) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes gift-flap-left {
+  0% {
+    transform: perspective(500px) rotateY(0deg);
+  }
+  100% {
+    transform: perspective(500px) rotateY(-120deg) translateX(-18px);
+    opacity: 0.2;
+  }
+}
+
+@keyframes gift-flap-right {
+  0% {
+    transform: perspective(500px) rotateY(0deg);
+  }
+  100% {
+    transform: perspective(500px) rotateY(120deg) translateX(18px);
+    opacity: 0.2;
+  }
+}
+
+@keyframes gift-card-rise {
+  0% {
+    transform: translateY(22px) scale(0.94);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.gift-ambient-glow {
+  animation: gift-glow-pulse 3.6s ease-in-out infinite;
+}
+
+.gift-bow-untying {
+  animation: gift-bow-untie 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gift-ribbon-v-untying {
+  animation: gift-ribbon-slide-v 0.55s ease-in forwards;
+}
+
+.gift-ribbon-h-untying {
+  animation: gift-ribbon-slide-h 0.55s ease-in forwards;
+}
+
+.gift-lid-opening {
+  transform-origin: top center;
+  animation: gift-lid-open 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gift-flap-left-opening {
+  transform-origin: left center;
+  animation: gift-flap-left 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gift-flap-right-opening {
+  transform-origin: right center;
+  animation: gift-flap-right 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gift-card-reveal {
+  animation: gift-card-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-ambient-glow,
+  .gift-bow-untying,
+  .gift-ribbon-v-untying,
+  .gift-ribbon-h-untying,
+  .gift-lid-opening,
+  .gift-flap-left-opening,
+  .gift-flap-right-opening,
+  .gift-card-reveal {
+    animation: none !important;
+  }
+}

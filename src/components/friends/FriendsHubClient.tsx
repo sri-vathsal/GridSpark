@@ -1,0 +1,373 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Search,
+  Sparkles,
+  Trash2,
+  TreePine,
+  Users,
+  X,
+} from "lucide-react";
+import { safeApiRequest } from "@/lib/client-api";
+import type { FriendSummary, Profile } from "@/types/domain";
+
+function formatRelativeDate(iso: string): string {
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return "Recently";
+  const diffMin = Math.floor((Date.now() - ts) / 60_000);
+  if (diffMin < 1) return "Just now";
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDays = Math.floor(diffHr / 24);
+  if (diffDays < 30) return `${diffDays}d ago`;
+  return new Date(ts).toLocaleDateString();
+}
+
+function FriendAvatar({
+  name,
+  avatarUrl,
+}: {
+  name: string;
+  avatarUrl: string | null;
+}) {
+  const initial = (name.trim().charAt(0) || "F").toUpperCase();
+  if (avatarUrl && avatarUrl.startsWith("https://")) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={avatarUrl}
+        alt={name}
+        className="h-12 w-12 shrink-0 rounded-full border border-[#e6bc73]/40 object-cover"
+      />
+    );
+  }
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#e6bc73]/45 bg-[linear-gradient(135deg,#440916_0%,#1e1b4b_100%)] text-base font-bold text-[#fde8bd]"
+    >
+      {initial}
+    </div>
+  );
+}
+
+export function FriendsHubClient({
+  initialFriends,
+  migrationPending,
+}: {
+  profile: Profile;
+  initialInviteCode: string | null;
+  initialFriends: FriendSummary[];
+  migrationPending: boolean;
+}) {
+  const [friends, setFriends] = useState<FriendSummary[]>(initialFriends);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<"recent" | "name" | "newest">("recent");
+
+  const [removeTarget, setRemoveTarget] = useState<FriendSummary | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const removingRef = useRef(false);
+
+  const filteredFriends = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = friends.filter((f) => {
+      if (!q) return true;
+      return (
+        f.friend.display_name.toLowerCase().includes(q) ||
+        f.friend.username.toLowerCase().includes(q)
+      );
+    });
+    return [...list].sort((a, b) => {
+      if (sortBy === "name") {
+        return a.friend.display_name.localeCompare(b.friend.display_name);
+      }
+      if (sortBy === "newest") {
+        return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+      }
+      return Date.parse(b.lastActivityAt) - Date.parse(a.lastActivityAt);
+    });
+  }, [friends, search, sortBy]);
+
+  const handleConfirmRemove = async () => {
+    if (!removeTarget || removingRef.current) return;
+    removingRef.current = true;
+    setRemoving(true);
+    setRemoveError(null);
+    const target = removeTarget;
+    try {
+      const res = await safeApiRequest<{ removed?: boolean }>(
+        `/api/friends/${encodeURIComponent(target.friendshipId)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok || !res.data?.removed) {
+        setRemoveError(
+          res.error ?? "Unable to remove friend. Please try again."
+        );
+        return;
+      }
+      setFriends((prev) =>
+        prev.filter((f) => f.friendshipId !== target.friendshipId)
+      );
+      setRemoveTarget(null);
+    } finally {
+      removingRef.current = false;
+      setRemoving(false);
+    }
+  };
+
+  return (
+    <div className="min-h-[calc(100vh-64px)] bg-[radial-gradient(ellipse_at_top_left,rgba(124,58,237,0.16)_0%,transparent_52%),radial-gradient(ellipse_at_top_right,rgba(102,14,29,0.28)_0%,transparent_50%),linear-gradient(180deg,#090d24_0%,#07091b_100%)] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-8">
+        {/* Page Header */}
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#e6bc73]/40 bg-black/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#fde8bd]">
+              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Friends Hub</span>
+            </p>
+            <h1 className="font-display mt-3 text-3xl italic text-white sm:text-4xl">
+              My Friends
+            </h1>
+            <p className="mt-1 text-sm text-slate-300">
+              Open your private Christmas 2026 &amp; New Year 2027 workspace
+              with any connected friend.
+            </p>
+          </div>
+          <Link
+            href="/"
+            className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-white/10"
+          >
+            Back to GridSpark
+          </Link>
+        </header>
+
+        {migrationPending ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-amber-400/45 bg-amber-950/35 p-5 text-sm text-amber-100"
+          >
+            <p className="font-semibold">Database Migration Required (0009)</p>
+            <p className="mt-1 text-xs text-amber-100/85">
+              Apply{" "}
+              <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono">
+                supabase/migrations/0009_friendships_and_personal_invites.sql
+              </code>{" "}
+              in your <strong>dear-2027-test</strong> Supabase SQL Editor to
+              enable personal invitation links and independent per-friend
+              workspaces.
+            </p>
+          </div>
+        ) : null}
+
+        {/* Friends Hub */}
+        <section aria-labelledby="my-friends-heading" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2
+              id="my-friends-heading"
+              className="font-display text-2xl italic text-white"
+            >
+              My Friends ({friends.length})
+            </h2>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search friends..."
+                  aria-label="Search friends"
+                  className="rounded-full border border-white/15 bg-black/40 py-1.5 pl-8 pr-3.5 text-xs text-white placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                />
+              </div>
+              <select
+                value={sortBy}
+                onChange={(e) =>
+                  setSortBy(e.target.value as "recent" | "name" | "newest")
+                }
+                aria-label="Sort friends"
+                className="rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-xs text-slate-100 focus:border-violet-400 focus:outline-none"
+              >
+                <option value="recent">Recent Activity</option>
+                <option value="name">Name (A–Z)</option>
+                <option value="newest">Newest Friends</option>
+              </select>
+            </div>
+          </div>
+
+          {filteredFriends.length === 0 ? (
+            <div className="rounded-3xl border border-white/10 bg-black/25 p-10 text-center space-y-2">
+              <Users className="mx-auto h-7 w-7 text-slate-400" aria-hidden="true" />
+              <p className="text-sm font-medium text-white">
+                {friends.length === 0
+                  ? "No friends connected yet"
+                  : "No friends match your search"}
+              </p>
+              <p className="text-xs text-slate-300">
+                {friends.length === 0
+                  ? "Share your personal invitation link above. Once friends accept, each gets their own private workspace here."
+                  : "Try a different name or username."}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredFriends.map((item) => (
+                <article
+                  key={item.friendshipId}
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-[#0e1330]/75 p-5 shadow-lg transition hover:border-violet-300/45"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <FriendAvatar
+                        name={item.friend.display_name}
+                        avatarUrl={item.friend.avatar_url}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-semibold text-white">
+                          {item.friend.display_name}
+                        </h3>
+                        <p className="truncate text-xs text-slate-300">
+                          @{item.friend.username}
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                          item.status === "accepted"
+                            ? "border-emerald-400/35 bg-emerald-500/15 text-emerald-200"
+                            : "border-amber-300/35 bg-amber-500/15 text-amber-200"
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      {item.editions.includes("christmas") ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#e6bc73]/35 bg-[#440916]/60 px-2.5 py-0.5 text-[#fde8bd]">
+                          <TreePine className="h-3 w-3" aria-hidden="true" />
+                          <span>Christmas 2026</span>
+                        </span>
+                      ) : null}
+                      {item.editions.includes("new-year") ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-violet-300/35 bg-violet-950/60 px-2.5 py-0.5 text-violet-100">
+                          <Sparkles className="h-3 w-3" aria-hidden="true" />
+                          <span>New Year 2027</span>
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <p className="text-[11px] text-slate-400">
+                      Last activity: {formatRelativeDate(item.lastActivityAt)}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 border-t border-white/10 pt-3">
+                    <Link
+                      href={`/friends/${encodeURIComponent(item.friendshipId)}`}
+                      className="newyear-hero-cta inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white hover:brightness-110"
+                    >
+                      <span>Open Workspace</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRemoveError(null);
+                        setRemoveTarget(item);
+                      }}
+                      aria-label={`Remove ${item.friend.display_name}`}
+                      className="rounded-full border border-rose-400/30 bg-rose-500/10 p-2 text-rose-200 hover:bg-rose-500/20"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Remove Friend Confirmation Dialog */}
+      {removeTarget ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="remove-friend-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md space-y-4 rounded-3xl border border-rose-400/40 bg-[#0c1026] p-6 shadow-2xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-rose-400/40 bg-rose-500/20">
+                <Trash2 className="h-5 w-5 text-rose-200" aria-hidden="true" />
+              </div>
+              <div className="flex-1">
+                <h3
+                  id="remove-friend-title"
+                  className="font-display text-xl italic text-white"
+                >
+                  Remove {removeTarget.friend.display_name}?
+                </h3>
+                <p className="mt-1 text-xs text-slate-300">
+                  This will remove your connection and delete the shared
+                  workspace between you two. Your other friends&apos; workspaces
+                  will remain untouched.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={removing}
+                onClick={() => {
+                  setRemoveTarget(null);
+                  setRemoveError(null);
+                }}
+                aria-label="Cancel"
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            {removeError ? (
+              <p
+                role="alert"
+                className="rounded-lg border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs text-rose-100"
+              >
+                {removeError}
+              </p>
+            ) : null}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={removing}
+                onClick={() => {
+                  setRemoveTarget(null);
+                  setRemoveError(null);
+                }}
+                className="rounded-full border border-white/20 px-4 py-1.5 text-xs text-slate-200"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={removing}
+                onClick={handleConfirmRemove}
+                className="rounded-full bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+              >
+                {removing ? "Removing..." : "Remove Friend"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
