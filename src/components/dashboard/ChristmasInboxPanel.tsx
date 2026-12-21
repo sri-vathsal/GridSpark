@@ -295,53 +295,61 @@ export function ChristmasInboxPanel({
               </div>
             </div>
 
-            {isOwner ? (
-              <form
-                onSubmit={handleSendNote}
-                className="mt-5 space-y-3 border-t border-white/15 pt-4 text-xs"
-              >
-                <div className="flex flex-wrap items-center justify-end gap-2 text-[11px] text-[#fbe8c2]">
-                  <span className="text-slate-300/80">
-                    {noteMessage.length}/1200
-                  </span>
-                </div>
-                <textarea
-                  rows={3}
-                  maxLength={1200}
-                  value={noteMessage}
-                  onChange={(e) => setNoteMessage(e.target.value)}
-                  placeholder="Write a heartfelt note inside The Unsaid Chapter..."
-                  className="w-full rounded-2xl border border-white/15 bg-black/40 p-3 text-sm text-white placeholder:text-slate-400 focus:border-[#e6bc73]/60 focus:outline-none"
+            <form
+              onSubmit={handleSendNote}
+              className="mt-5 space-y-3 border-t border-white/15 pt-4 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-end gap-2 text-[11px] text-[#fbe8c2]">
+                <span className="text-slate-300/80">
+                  {noteMessage.length}/1200
+                </span>
+              </div>
+              <textarea
+                rows={3}
+                maxLength={1200}
+                value={noteMessage}
+                onChange={(e) => setNoteMessage(e.target.value)}
+                placeholder={
+                  isOwner
+                    ? "Write a heartfelt note inside The Unsaid Chapter..."
+                    : "Write a reply or Christmas note back..."
+                }
+                className="w-full rounded-2xl border border-white/15 bg-black/40 p-3 text-sm text-white placeholder:text-slate-400 focus:border-[#e6bc73]/60 focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  maxLength={32}
+                  value={noteTag}
+                  onChange={(e) => setNoteTag(e.target.value)}
+                  placeholder="Optional label (e.g., Gratitude, Memory)"
+                  className="flex-1 min-w-[180px] rounded-full border border-white/15 bg-black/40 px-3.5 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#e6bc73]/60 focus:outline-none"
                 />
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="text"
-                    maxLength={32}
-                    value={noteTag}
-                    onChange={(e) => setNoteTag(e.target.value)}
-                    placeholder="Optional label (e.g., Gratitude, Memory)"
-                    className="flex-1 min-w-[180px] rounded-full border border-white/15 bg-black/40 px-3.5 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#e6bc73]/60 focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={sendingNote || noteMessage.trim().length < 2}
-                    className="christmas-gold-cta inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-50"
-                  >
-                    {sendingNote ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Send className="h-3.5 w-3.5" />
-                    )}
-                    <span>{sendingNote ? "Sending..." : "Send Private Note"}</span>
-                  </button>
-                </div>
-                {noteError ? (
-                  <p role="alert" className="text-xs text-rose-200">
-                    {noteError}
-                  </p>
-                ) : null}
-              </form>
-            ) : null}
+                <button
+                  type="submit"
+                  disabled={sendingNote || noteMessage.trim().length < 2}
+                  className="christmas-gold-cta inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-50"
+                >
+                  {sendingNote ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {sendingNote
+                      ? "Sending..."
+                      : isOwner
+                        ? "Send Private Note"
+                        : "Send Reply"}
+                  </span>
+                </button>
+              </div>
+              {noteError ? (
+                <p role="alert" className="text-xs text-rose-200">
+                  {noteError}
+                </p>
+              ) : null}
+            </form>
           </div>
 
           {unsaidEntries.length === 0 ? (
@@ -357,8 +365,10 @@ export function ChristmasInboxPanel({
                 const tagLabel =
                   typeof payload?.tag === "string" ? payload.tag : null;
                 const isSentByMe = entry.sender_user_id === currentUserId;
-                const revealed = isOwner || entry.is_opened || isDateUnlocked;
-                const canDelete = isOwner;
+                const revealed = isSentByMe || entry.is_opened || isDateUnlocked;
+                const canDelete = entry.sender_user_id
+                  ? isSentByMe
+                  : isOwner;
 
                 return (
                   <article

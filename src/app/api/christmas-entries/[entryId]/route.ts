@@ -50,15 +50,27 @@ export async function PATCH(
   }
 
   const isOwner = existing.owner_id === session.user.id;
-  // Partners may ONLY mark a note as opened (is_opened: true) — never hide, unopen, or edit.
-  const safePatch = isOwner
-    ? parsed.data
-    : parsed.data.is_opened === true && Object.keys(parsed.data).length === 1
-      ? { is_opened: true }
-      : null;
+  const isAuthor = existing.sender_user_id
+    ? existing.sender_user_id === session.user.id
+    : isOwner;
+
+  // Strict per-message ownership:
+  // - Author can update their own note metadata (is_opened, is_hidden, owner_guess).
+  // - Non-author participant may mark a note opened ({ is_opened: true }).
+  // - Workspace owner may toggle is_hidden for safety moderation on received notes.
+  // - Neither participant can overwrite the other's message text or edit unauthorized fields.
+  const keys = Object.keys(parsed.data);
+  let safePatch: Partial<typeof parsed.data> | null = null;
+  if (isAuthor) {
+    safePatch = parsed.data;
+  } else if (keys.length === 1 && parsed.data.is_opened === true) {
+    safePatch = { is_opened: true };
+  } else if (isOwner && keys.length === 1 && typeof parsed.data.is_hidden === "boolean") {
+    safePatch = { is_hidden: parsed.data.is_hidden };
+  }
 
   if (!safePatch || Object.keys(safePatch).length === 0) {
-    return jsonError("Only the workspace owner can edit notes.", 403);
+    return jsonError("You can only edit your own messages.", 403);
   }
 
   const { data: entry, error } = await admin
@@ -111,8 +123,13 @@ export async function DELETE(
     return jsonError("Christmas entry not found.", 404);
   }
 
-  if (existing.owner_id !== session.user.id) {
-    return jsonError("Only the workspace owner can delete notes.", 403);
+  const isOwner = existing.owner_id === session.user.id;
+  const isAuthor = existing.sender_user_id
+    ? existing.sender_user_id === session.user.id
+    : isOwner;
+
+  if (!isAuthor) {
+    return jsonError("You can only delete your own messages.", 403);
   }
 
   const { data: deleted, error } = await admin

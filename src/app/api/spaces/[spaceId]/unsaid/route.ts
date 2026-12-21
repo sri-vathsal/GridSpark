@@ -82,11 +82,9 @@ export async function POST(
     const access = await getChristmasParticipantContext(session.user.id, spaceId);
     if (!access.ok) return jsonError(access.message, access.status);
 
-    // Only the workspace owner can compose and send notes in The Unsaid Chapter.
-    if (access.ctx.role !== "owner") {
-      return jsonError("Only the workspace owner can send notes in The Unsaid Chapter.", 403);
-    }
-
+    // Option B: both the workspace owner and the authenticated accepted friend
+    // may send private notes inside this shared Christmas workspace.
+    // Public unauthenticated /p/[shareCode] visitors remain strictly read-only (403).
     const parsed = await parseJsonBody(request, createUnsaidNoteSchema);
     if (!parsed.ok) return parsed.response;
 

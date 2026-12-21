@@ -1175,4 +1175,26 @@ describe("Midnight Premiere image magic-byte & extension validation", () => {
     assert.ok(deleteRouteSrc.includes("PREMIERE_PHOTO_BUCKET"));
     assert.ok(deleteRouteSrc.includes("photoPathsToClean"));
   });
+
+  it("enforces Option B Unsaid Chapter two-way participant auth with author-only delete", () => {
+    const unsaidRouteSrc = fs.readFileSync(
+      path.join(process.cwd(), "src", "app", "api", "spaces", "[spaceId]", "unsaid", "route.ts"),
+      "utf8"
+    );
+    assert.ok(unsaidRouteSrc.includes("getChristmasParticipantContext"));
+    assert.ok(!unsaidRouteSrc.includes('if (access.ctx.role !== "owner")'));
+
+    const entryRouteSrc = fs.readFileSync(
+      path.join(process.cwd(), "src", "app", "api", "christmas-entries", "[entryId]", "route.ts"),
+      "utf8"
+    );
+    assert.ok(entryRouteSrc.includes("const isAuthor = existing.sender_user_id"));
+    assert.ok(entryRouteSrc.includes("You can only delete your own messages."));
+
+    const guestWriteSrc = fs.readFileSync(
+      path.join(process.cwd(), "src", "app", "api", "guest", "[shareCode]", "christmas", "route.ts"),
+      "utf8"
+    );
+    assert.ok(guestWriteSrc.includes("403"));
+  });
 });
