@@ -21,5 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${origin}/new-year`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${origin}/how-it-works`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${origin}/premium`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${origin}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
+    { url: `${origin}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
   ];
 }
