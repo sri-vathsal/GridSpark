@@ -169,7 +169,7 @@ export function EditionWorkspaceClient({
 
   // Create & Join UI toggles
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [newYear, setNewYear] = useState(2027);
+  const [newYear, setNewYear] = useState(isChristmas ? 2026 : 2027);
   const [newTitle, setNewTitle] = useState("");
   const [newPasscode, setNewPasscode] = useState("");
   const [creatingSpace, setCreatingSpace] = useState(false);
@@ -603,6 +603,21 @@ export function EditionWorkspaceClient({
     }
   };
 
+  const getSpaceDisplayLabel = useCallback(
+    (s: SafeOwnerSpace) => {
+      if (s.title) return s.title;
+      const base = `${isChristmas ? "Christmas" : "New Year"} ${s.season_year}`;
+      const sameUntitledCount = editionSpaces.filter(
+        (item) => !item.title && item.season_year === s.season_year
+      ).length;
+      if (sameUntitledCount > 1) {
+        return `${base} · ${s.share_code.slice(-4)}`;
+      }
+      return base;
+    },
+    [editionSpaces, isChristmas]
+  );
+
   const headerSurface = isChristmas
     ? "poly-snow-island border-[#ebc27a]/55"
     : "poly-midnight-capsule border-violet-300/40";
@@ -790,9 +805,7 @@ export function EditionWorkspaceClient({
             <div className="flex flex-wrap items-center gap-2">
               {editionSpaces.map((s) => {
                 const active = selectedSpace?.id === s.id;
-                const label =
-                  s.title ||
-                  `${isChristmas ? "Christmas" : "New Year"} ${s.season_year}`;
+                const label = getSpaceDisplayLabel(s);
                 return (
                   <div
                     key={s.id}
@@ -1154,8 +1167,7 @@ export function EditionWorkspaceClient({
                 <p className="mt-1 text-xs text-slate-200">
                   Are you sure you want to delete{" "}
                   <span className="font-semibold text-white">
-                    {deleteTarget.title ||
-                      `${isChristmas ? "Christmas" : "New Year"} ${deleteTarget.season_year}`}
+                    {getSpaceDisplayLabel(deleteTarget)}
                   </span>
                   ? This action cannot be undone.
                 </p>

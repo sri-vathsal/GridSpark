@@ -332,41 +332,10 @@ export async function createOwnerSpace(
   const passcodeHash = input.passcode ? hashSpacePasscode(input.passcode) : null;
   const admin = createSupabaseAdminClient();
 
-  // Check for an existing personal space for (owner_id, edition, season_year) first.
+  // Create a brand new independent space (multiple spaces per edition/year are allowed).
   // Using admin strictly server-side (after getAuthenticatedSession verified ownerId)
   // avoids the PostgreSQL INSERT ... RETURNING RLS snapshot issue where
   // user_spaces_select_own calls STABLE is_space_participant(id, auth.uid()).
-  const { data: existingPersonal } = await (admin as unknown as {
-    from: (t: string) => {
-      select: (cols: string) => {
-        eq: (c: string, v: string) => {
-          eq: (c2: string, v2: string) => {
-            eq: (c3: string, v3: number) => {
-              is: (c4: string, v4: null) => {
-                maybeSingle: () => Promise<{ data: { id: string } | null }>;
-              };
-            };
-          };
-        };
-      };
-    };
-  })
-    .from("user_spaces")
-    .select("id")
-    .eq("owner_id", ownerId)
-    .eq("edition", input.edition)
-    .eq("season_year", seasonYear)
-    .is("friendship_id", null)
-    .maybeSingle();
-
-  if (existingPersonal) {
-    return {
-      ok: false,
-      status: 409,
-      message: `You already created a ${input.edition} space for ${seasonYear}.`,
-    };
-  }
-
   let createdSpace: UserSpaceRow | null = null;
   for (let attempt = 0; attempt < 4; attempt++) {
     const shareCode = generateShareCode();
@@ -388,19 +357,8 @@ export async function createOwnerSpace(
       break;
     }
 
-    if (error?.code === "23505") {
-      const msg = error.message ?? "";
-      if (
-        msg.includes("user_spaces_owner_edition_year_unique") ||
-        msg.includes("user_spaces_personal_unique_idx") ||
-        msg.includes("user_spaces_friendship_unique_idx")
-      ) {
-        return {
-          ok: false,
-          status: 409,
-          message: `You already created a ${input.edition} space for ${seasonYear}.`,
-        };
-      }
+    if (error?.code === "23505" && (error.message ?? "").includes("share_code")) {
+      // Retry on share_code collision so creating unlimited spaces stays race-safe.
       continue;
     }
 

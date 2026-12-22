@@ -23,7 +23,7 @@ function friendlyStatusError(status: number, serverMessage?: string | null): str
     case 404:
       return safeServerMsg ?? "That workspace or resource could not be found.";
     case 409:
-      return safeServerMsg ?? "This workspace already exists for that edition and year.";
+      return safeServerMsg ?? "A conflict occurred while saving. Please refresh and try again.";
     case 429:
       return safeServerMsg ?? "Too many requests right now. Please wait a moment and try again.";
     case 500:
