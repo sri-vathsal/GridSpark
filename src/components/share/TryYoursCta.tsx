@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, Snowflake, Sparkles, Wand2 } from "lucide-react";
 import { buildTryYoursActionHref } from "@/lib/try-yours";
 import type { SeasonalEdition } from "@/types/domain";
@@ -22,6 +23,11 @@ export function TryYoursCta({
 
   const heroAnchorRef = useRef<HTMLDivElement | null>(null);
   const [showFloating, setShowFloating] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const node = heroAnchorRef.current;
@@ -121,33 +127,38 @@ export function TryYoursCta({
         </div>
       </div>
 
-      {/* Tasteful Sticky / Floating CTA while scrolling */}
-      <div
-        aria-hidden={!showFloating}
-        className={`pointer-events-none fixed bottom-4 inset-x-4 z-40 flex justify-center transition-all duration-300 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:justify-end ${
-          showFloating
-            ? "translate-y-0 opacity-100"
-            : "translate-y-4 opacity-0"
-        }`}
-      >
-        <Link
-          href={href}
-          tabIndex={showFloating ? 0 : -1}
-          data-testid="try-yours-floating-cta"
-          className={`pointer-events-auto group inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3 text-sm font-extrabold tracking-wide backdrop-blur-md transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200 ${btnThemeClass}`}
-        >
-          {isChristmas ? (
-            <Snowflake className="h-4 w-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-          )}
-          <span>Try Yours</span>
-          <ArrowRight
-            className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
-            aria-hidden="true"
-          />
-        </Link>
-      </div>
+      {/* Tasteful Sticky / Floating CTA while scrolling (portaled to body so ancestor transforms never trap position:fixed) */}
+      {mounted
+        ? createPortal(
+            <div
+              aria-hidden={!showFloating}
+              className={`pointer-events-none fixed bottom-4 inset-x-4 z-40 flex justify-center transition-all duration-300 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:justify-end ${
+                showFloating
+                  ? "translate-y-0 opacity-100"
+                  : "translate-y-4 opacity-0"
+              }`}
+            >
+              <Link
+                href={href}
+                tabIndex={showFloating ? 0 : -1}
+                data-testid="try-yours-floating-cta"
+                className={`pointer-events-auto group inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3 text-sm font-extrabold tracking-wide backdrop-blur-md transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200 ${btnThemeClass}`}
+              >
+                {isChristmas ? (
+                  <Snowflake className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>Try Yours</span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>,
+            document.body
+          )
+        : null}
     </>
   );
 }
