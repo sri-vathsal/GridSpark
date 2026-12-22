@@ -1,0 +1,38 @@
+name: Uptime Check
+
+on:
+  schedule:
+    # Free automated production health check every 6 hours (UTC)
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    name: Check /api/health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Probe production health endpoint
+        run: |
+          RESPONSE=$(curl -sS -w "\n%{http_code}\n%{time_total}" --max-time 15 "https://dear-2027-theta.vercel.app/api/health")
+          BODY=$(echo "$RESPONSE" | sed -n '1p')
+          CODE=$(echo "$RESPONSE" | sed -n '2p')
+          TIME=$(echo "$RESPONSE" | sed -n '3p')
+          echo "HTTP $CODE in ${TIME}s — $BODY"
+          if [ "$CODE" -ne 200 ]; then
+            echo "Health check failed with status $CODE"
+            exit 1
+          fi
+          echo "$BODY" | grep -q '"status":"ok"'
+
+      - name: Probe homepage HTTP status & security headers
+        run: |
+          HEADERS=$(curl -sS -I --max-time 15 "https://dear-2027-theta.vercel.app/")
+          echo "$HEADERS" | head -n 20
+          echo "$HEADERS" | grep -qi "^strict-transport-security:"
+          echo "$HEADERS" | grep -qi "^x-content-type-options: nosniff"
+          echo "$HEADERS" | grep -qi "^x-frame-options: DENY"
