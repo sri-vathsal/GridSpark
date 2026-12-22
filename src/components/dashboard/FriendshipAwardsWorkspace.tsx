@@ -139,7 +139,7 @@ function downloadAwardCertificatePng(award: FriendshipAwardRow) {
   );
 
   const link = document.createElement("a");
-  link.download = `dear-2027-${award.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+  link.download = `gridspark-${award.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }

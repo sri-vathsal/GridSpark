@@ -1,4 +1,4 @@
-# Dear 2027 / GridSpark — Production Launch Guide
+# GridSpark — Production Launch Guide
 
 > Status: **Code-level hardening & local prep complete. Do not deploy until every P0 item is completed and verified.**
 > Stable baseline checkpoint tag: `pre-launch-checkpoint` (`bceb3cf`).

@@ -420,7 +420,7 @@ export function OnboardingTutorial() {
               onClick={handleComplete}
               className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-xs font-bold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 ${primaryBtnClass}`}
             >
-              <span>Explore Dear 2027</span>
+              <span>Explore GridSpark</span>
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           ) : (

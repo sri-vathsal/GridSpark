@@ -1,8 +1,13 @@
-# DEAR 2027
+# GridSpark
 
-A festive, privacy-first seasonal social web app for Indian college and school students, featuring **Christmas Edition** and **New Year Edition** under one shared account and navigation system.
+**Live Website:** [https://gridspark.online](https://gridspark.online)
+**Repository:** `sri-vathsal/GridSpark` (Private)
 
-> **Current Status:** Phase 1 in progress — Non-visual architecture, database plan, and Next.js project scaffold complete; awaiting the restored Christmas UI reference image in `References/` to finalize `DESIGN_SYSTEM.md` and the Christmas homepage before Phase 2.
+A festive, privacy-first seasonal social web app featuring **Christmas 2026** and **New Year 2027** editions under one shared account and navigation system.
+
+- **Christmas 2026:** The Unsaid Chapter, Our Virtual Christmas Tree, Friendship Awards, and Christmas Unboxing
+- **New Year 2027:** Bestie Check, 2027 Prediction Bingo (4×4), 2027 Resolution, and Midnight Premiere (Our Story)
+- **Sharing & Privacy:** Unlimited same-year workspaces, per-recipient independent opened state, private media buckets, Row Level Security, and `noindex` shared links.
 
 ---
 

@@ -3,9 +3,9 @@ import Link from "next/link";
 import { FileText } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Dear 2027 / GridSpark",
+  title: "Terms of Service — GridSpark",
   description:
-    "Terms of service for using Dear 2027 / GridSpark seasonal social workspaces.",
+    "Terms of service for using GridSpark seasonal social workspaces.",
 };
 
 export default function TermsPage() {
@@ -28,7 +28,7 @@ export default function TermsPage() {
           <section>
             <h2 className="font-semibold text-amber-200">1. Acceptable Use</h2>
             <p className="mt-1.5">
-              Dear 2027 / GridSpark is built for respectful seasonal memories,
+              GridSpark is built for respectful seasonal memories,
               wishes, and friendship activities. Do not upload harmful, illegal,
               harassing, or infringing content, or attempt to bypass access
               controls or rate limits.
@@ -72,7 +72,7 @@ export default function TermsPage() {
             href="/"
             className="text-xs font-medium text-amber-200 hover:text-white"
           >
-            ← Back to Dear 2027
+            ← Back to GridSpark
           </Link>
         </div>
       </div>

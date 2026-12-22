@@ -1442,7 +1442,10 @@ export function GuestShareClient({
                           </div>
                         ) : null}
 
-                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                        <div
+                          data-testid="guest-bingo-grid"
+                          className="mx-auto grid w-full max-w-[440px] grid-cols-4 gap-1.5 sm:max-w-none sm:gap-2.5 md:gap-3"
+                        >
                           {sortedTiles.map((tile) => {
                             const picked = gSelected.includes(tile.index);
                             const inGuestLine =
@@ -1453,34 +1456,51 @@ export function GuestShareClient({
                               <button
                                 key={tile.index}
                                 type="button"
+                                data-testid="guest-bingo-cell"
+                                aria-pressed={picked}
+                                aria-label={`Tile ${tile.index + 1}: ${tile.label}${picked ? " (stamped)" : ""}${tile.is_completed_by_owner ? " (happened)" : ""}`}
                                 onClick={() => toggleBingoIndex(tile.index)}
-                                className={`flex min-h-[104px] flex-col items-center justify-between rounded-2xl border p-3 text-center text-xs transition ${
+                                className={`relative flex aspect-square min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border p-1 text-center text-xs transition-all duration-200 motion-safe:active:scale-95 sm:aspect-auto sm:min-h-[120px] sm:justify-between sm:rounded-2xl sm:p-3 ${
                                   inGuestLine
-                                    ? "border-amber-300 bg-gradient-to-br from-violet-400/45 to-amber-500/25 font-semibold text-white shadow-[0_0_18px_rgba(251,191,36,0.3)]"
+                                    ? "border-amber-300 bg-gradient-to-br from-violet-400/50 to-amber-500/30 font-semibold text-white shadow-[0_0_20px_rgba(251,191,36,0.36)] ring-1 ring-amber-300/75"
                                     : picked
                                       ? "border-[#a78bfa] bg-violet-500/35 font-semibold text-white shadow-[0_0_16px_rgba(139,92,246,0.35)]"
                                       : tile.is_completed_by_owner
-                                        ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/20"
-                                        : "border-white/15 bg-black/30 text-slate-200 hover:bg-white/5"
+                                        ? "border-emerald-400/60 bg-emerald-500/18 text-emerald-100 hover:bg-emerald-500/24"
+                                        : "border-white/15 bg-black/35 text-slate-200 hover:border-violet-300/45 hover:bg-white/[0.06]"
                                 }`}
                               >
-                                <span className="text-[9px] uppercase tracking-wider text-violet-300/80">
+                                {inGuestLine || picked || tile.is_completed_by_owner ? (
+                                  <span
+                                    aria-hidden="true"
+                                    className={`absolute right-1 top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] font-bold sm:hidden ${
+                                      inGuestLine
+                                        ? "bg-amber-300 text-slate-950"
+                                        : picked
+                                          ? "bg-[#c4b5fd] text-slate-950"
+                                          : "bg-emerald-400 text-slate-950"
+                                    }`}
+                                  >
+                                    {inGuestLine || picked ? "★" : "✓"}
+                                  </span>
+                                ) : null}
+                                <span className="hidden text-[9px] uppercase tracking-wider text-violet-300/80 sm:block">
                                   {tile.category ?? "2027"}
                                 </span>
-                                <div className="my-1 space-y-1">
-                                  <div className="text-lg leading-none">
+                                <div className="flex w-full flex-col items-center justify-center gap-0.5 sm:my-1 sm:gap-1">
+                                  <div className="shrink-0 text-sm leading-none min-[360px]:text-base sm:text-lg">
                                     {tile.emoji ?? "✨"}
                                   </div>
-                                  <span className="block leading-snug">
+                                  <span className="line-clamp-3 w-full break-words pb-[1px] text-[7.5px] font-medium leading-[1.22] min-[360px]:text-[8.5px] min-[400px]:text-[9.5px] sm:line-clamp-none sm:text-xs sm:leading-snug">
                                     {tile.label}
                                   </span>
                                 </div>
                                 {tile.is_completed_by_owner ? (
-                                  <span className="rounded-full bg-emerald-400/25 px-2 py-0.5 text-[9px] font-semibold text-emerald-100">
+                                  <span className="hidden rounded-full bg-emerald-400/25 px-2 py-0.5 text-[9px] font-semibold text-emerald-100 sm:inline-block">
                                     Happened ✓
                                   </span>
                                 ) : (
-                                  <span className="text-[9px] text-slate-400">
+                                  <span className="hidden text-[9px] text-slate-400 sm:block">
                                     {picked ? "Stamped ★" : "Tap to stamp"}
                                   </span>
                                 )}

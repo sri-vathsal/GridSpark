@@ -37,12 +37,12 @@ export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [
   {
     id: "welcome",
     badge: "Welcome",
-    title: "Welcome to Dear 2027 ❤️",
+    title: "Welcome to GridSpark ❤️",
     body: "A little space to celebrate friendship, create memories, share surprises and make special moments unforgettable.",
   },
   {
     id: "editions",
-    badge: "Explore Editions",
+    badge: "Discover GridSpark",
     title: "Two Seasonal Worlds, One Home",
     body: "Switch effortlessly between Christmas 2026 and New Year 2027 from the top navigation. Each edition has its own festive theme, atmosphere, and interactive experiences.",
     highlights: [
@@ -53,8 +53,8 @@ export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [
   },
   {
     id: "workspace",
-    badge: "Your Workspace",
-    title: "Create Your Personal Workspace",
+    badge: "Create Workspace",
+    title: "Create your first workspace.",
     body: "Sign in once with Google or email to create private Christmas 2026 and New Year 2027 workspaces under one account. Everything stays safely separated for every user.",
     highlights: [
       "Sign up or log in using the top-right account controls",
@@ -66,7 +66,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [
     id: "features",
     badge: "Key Features",
     title: "What You Can Create & Share",
-    body: "Explore every active experience across both editions—designed for real friendships, laughs, and keepsakes.",
+    body: "Explore GridSpark across both editions—designed for real friendships, laughs, and keepsakes.",
     highlights: [
       "Christmas: The Unsaid Chapter, Our Virtual Christmas Tree, Friendship Awards & Christmas Unboxing",
       "New Year: Bestie Check, 2027 Prediction Bingo, 2027 Resolution & Midnight Premiere (Our Story)",
@@ -76,7 +76,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [
   {
     id: "friends",
     badge: "Invite Friends",
-    title: "Share One Link With Your Friends",
+    title: "Invite your friends.",
     body: "Open My Friends or copy your workspace link to invite close friends. Each friendship stays private, and friends can join supported activities like decorating the tree, awards, unboxing, quizzes, and bingo.",
     highlights: [
       "Copy your personal invite or workspace share link in one tap",
@@ -87,7 +87,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [
   {
     id: "memories",
     badge: "Save Memories",
-    title: "Saved Automatically & Private by Default",
+    title: "Save your favourite memories.",
     body: "Supported activities—including Bestie Check quizzes, Prediction Bingo boards, Virtual Tree decorations, Friendship Awards, Unboxing gifts, and Midnight Premiere photos—save automatically so you can revisit them anytime.",
     highlights: [
       "Return to GridSpark anytime to pick up where you left off",
@@ -98,7 +98,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [
   {
     id: "finish",
     badge: "All Set",
-    title: "You're all set! ✨",
+    title: "Enjoy your GridSpark experience.",
     body: "Your special moments are waiting.",
   },
 ] as const;

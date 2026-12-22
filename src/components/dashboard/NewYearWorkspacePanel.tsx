@@ -1715,7 +1715,7 @@ export function NewYearWorkspacePanel({
       {/* 2027 PREDICTION BINGO */}
       {tab === "prediction_bingo" ? (
         <div className="space-y-6">
-          <div className="poly-midnight-capsule p-5 sm:p-7 space-y-5">
+          <div className="poly-midnight-capsule p-3.5 sm:p-5 lg:p-7 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <Grid3X3 className="h-5 w-5 text-[#a78bfa]" />
@@ -1954,59 +1954,67 @@ export function NewYearWorkspacePanel({
               </div>
             ) : null}
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              data-testid="owner-bingo-grid"
+              className={
+                customizeBingoMode
+                  ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                  : "mx-auto grid w-full max-w-[440px] grid-cols-4 gap-1.5 sm:max-w-[560px] sm:gap-2.5 lg:max-w-none lg:gap-3"
+              }
+            >
               {tiles.map((tile) => {
                 const inWinningLine =
                   bingoLineStatus.highlightedTileIndices.has(tile.index);
-                return (
-                  <div
-                    key={tile.index}
-                    className={`flex flex-col justify-between rounded-2xl border p-3.5 transition ${
-                      inWinningLine
-                        ? "border-amber-300 bg-gradient-to-br from-emerald-500/25 via-[#a78bfa]/20 to-amber-500/20 shadow-[0_0_20px_rgba(251,191,36,0.22)]"
-                        : tile.is_completed_by_owner
-                          ? "border-emerald-400/60 bg-emerald-500/15"
-                          : "border-white/15 bg-black/30"
-                    }`}
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-1 text-[10px]">
-                        <span className="rounded-full bg-white/10 px-2 py-0.5 font-medium text-[#a78bfa]">
-                          {tile.category ?? "CUSTOM"}
-                        </span>
-                        <button
-                          type="button"
-                    onClick={() => {
-                      setBoardDirty(true);
-                      setTiles((prev) =>
-                        prev.map((t) =>
-                          t.index === tile.index
-                            ? {
-                                ...t,
-                                is_completed_by_owner:
-                                  !t.is_completed_by_owner,
-                              }
-                            : t
-                        )
-                      );
-                    }}
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
-                            tile.is_completed_by_owner
-                              ? "border-emerald-300 bg-emerald-400/25 text-emerald-100"
-                              : "border-white/15 text-white hover:bg-white/10"
-                          }`}
-                        >
-                          {tile.is_completed_by_owner ? "Happened ✓" : "Stamp"}
-                        </button>
-                      </div>
+                const toggleTile = () => {
+                  setBoardDirty(true);
+                  setTiles((prev) =>
+                    prev.map((t) =>
+                      t.index === tile.index
+                        ? {
+                            ...t,
+                            is_completed_by_owner: !t.is_completed_by_owner,
+                          }
+                        : t
+                    )
+                  );
+                };
+                const cellTone = inWinningLine
+                  ? "border-amber-300 bg-gradient-to-br from-emerald-500/30 via-[#a78bfa]/25 to-amber-500/25 shadow-[0_0_20px_rgba(251,191,36,0.3)] ring-1 ring-amber-300/70"
+                  : tile.is_completed_by_owner
+                    ? "border-emerald-400/75 bg-emerald-500/20 shadow-[0_0_14px_rgba(52,211,153,0.2)]"
+                    : "border-white/15 bg-black/35 hover:border-violet-300/45 hover:bg-white/[0.06]";
 
-                      {customizeBingoMode ? (
+                if (customizeBingoMode) {
+                  return (
+                    <div
+                      key={tile.index}
+                      className={`flex flex-col justify-between rounded-2xl border p-3.5 transition ${cellTone}`}
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-1 text-[10px]">
+                          <span className="rounded-full bg-white/10 px-2 py-0.5 font-medium text-[#a78bfa]">
+                            {tile.category ?? "CUSTOM"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={toggleTile}
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                              tile.is_completed_by_owner
+                                ? "border-emerald-300 bg-emerald-400/25 text-emerald-100"
+                                : "border-white/15 text-white hover:bg-white/10"
+                            }`}
+                          >
+                            {tile.is_completed_by_owner ? "Happened ✓" : "Stamp"}
+                          </button>
+                        </div>
+
                         <div className="space-y-1.5">
                           <div className="flex items-center gap-1.5">
                             <select
                               value={tile.emoji ?? "✨"}
                               onChange={(e) => {
                                 const val = e.target.value;
+                                setBoardDirty(true);
                                 setTiles((prev) =>
                                   prev.map((t) =>
                                     t.index === tile.index
@@ -2030,6 +2038,7 @@ export function NewYearWorkspacePanel({
                               value={tile.label}
                               onChange={(e) => {
                                 const val = e.target.value;
+                                setBoardDirty(true);
                                 setTiles((prev) =>
                                   prev.map((t) =>
                                     t.index === tile.index
@@ -2042,23 +2051,82 @@ export function NewYearWorkspacePanel({
                             />
                           </div>
                         </div>
-                      ) : (
+                      </div>
+
+                      <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2">
+                        <span className="text-[10px] text-slate-400">
+                          #{tile.index + 1}
+                        </span>
                         <button
                           type="button"
-                    onClick={() => {
-                      setBoardDirty(true);
-                      setTiles((prev) =>
-                        prev.map((t) =>
-                          t.index === tile.index
-                            ? {
-                                ...t,
-                                is_completed_by_owner:
-                                  !t.is_completed_by_owner,
-                              }
-                            : t
-                        )
-                      );
-                    }}
+                          onClick={() => handleReplaceBingoTile(tile.index)}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-[#ede9fe] hover:bg-white/10"
+                        >
+                          <RefreshCw className="h-2.5 w-2.5" />
+                          <span>Replace Prediction</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    key={tile.index}
+                    data-testid="owner-bingo-cell"
+                    className={`relative flex aspect-square min-w-0 flex-col justify-between overflow-hidden rounded-xl border transition-all duration-200 lg:aspect-auto lg:min-h-[144px] lg:rounded-2xl ${cellTone}`}
+                  >
+                    {/* Compact square 4x4 Bingo cell for mobile & tablet (< lg) */}
+                    <button
+                      type="button"
+                      aria-pressed={tile.is_completed_by_owner}
+                      aria-label={`Tile ${tile.index + 1}: ${tile.label}${tile.is_completed_by_owner ? " (completed)" : ""}`}
+                      onClick={toggleTile}
+                      className="flex h-full w-full flex-col items-center justify-center gap-0.5 p-1 text-center transition-transform duration-150 motion-safe:active:scale-95 sm:gap-1.5 sm:p-2 lg:hidden"
+                    >
+                      {inWinningLine || tile.is_completed_by_owner ? (
+                        <span
+                          aria-hidden="true"
+                          className={`absolute right-1 top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] font-bold sm:right-1.5 sm:top-1.5 sm:h-4 sm:w-4 sm:text-[9px] ${
+                            inWinningLine
+                              ? "bg-amber-300 text-slate-950 shadow-[0_0_8px_rgba(251,191,36,0.65)]"
+                              : "bg-emerald-400 text-slate-950"
+                          }`}
+                        >
+                          {inWinningLine ? "★" : "✓"}
+                        </span>
+                      ) : null}
+                      <span className="shrink-0 text-sm leading-none min-[360px]:text-base sm:text-xl">
+                        {tile.emoji ?? "✨"}
+                      </span>
+                      <span className="line-clamp-3 w-full break-words pb-[1px] text-[7.5px] font-medium leading-[1.22] text-white min-[360px]:text-[8.5px] min-[400px]:text-[9.5px] sm:text-[11px] sm:leading-tight">
+                        {tile.label}
+                      </span>
+                    </button>
+
+                    {/* Preserved rich desktop 4-column card (lg+) */}
+                    <div className="hidden h-full flex-col justify-between p-3.5 lg:flex">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-1 text-[10px]">
+                          <span className="rounded-full bg-white/10 px-2 py-0.5 font-medium text-[#a78bfa]">
+                            {tile.category ?? "CUSTOM"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={toggleTile}
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                              tile.is_completed_by_owner
+                                ? "border-emerald-300 bg-emerald-400/25 text-emerald-100"
+                                : "border-white/15 text-white hover:bg-white/10"
+                            }`}
+                          >
+                            {tile.is_completed_by_owner ? "Happened ✓" : "Stamp"}
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={toggleTile}
                           className="w-full text-left"
                         >
                           <div className="text-xl leading-none">
@@ -2068,21 +2136,21 @@ export function NewYearWorkspacePanel({
                             {tile.label}
                           </p>
                         </button>
-                      )}
-                    </div>
+                      </div>
 
-                    <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2">
-                      <span className="text-[10px] text-slate-400">
-                        #{tile.index + 1}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleReplaceBingoTile(tile.index)}
-                        className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-[#ede9fe] hover:bg-white/10"
-                      >
-                        <RefreshCw className="h-2.5 w-2.5" />
-                        <span>Replace Prediction</span>
-                      </button>
+                      <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2">
+                        <span className="text-[10px] text-slate-400">
+                          #{tile.index + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleReplaceBingoTile(tile.index)}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-[#ede9fe] hover:bg-white/10"
+                        >
+                          <RefreshCw className="h-2.5 w-2.5" />
+                          <span>Replace Prediction</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );

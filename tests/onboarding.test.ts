@@ -27,13 +27,21 @@ function createMemoryStorage(): OnboardingStorageLike & { data: Map<string, stri
 describe("First-visit onboarding tutorial", () => {
   it("defines all 7 required steps with expected welcome and finish copy", () => {
     assert.equal(ONBOARDING_STEPS.length, 7);
-    assert.equal(ONBOARDING_STEPS[0].title, "Welcome to Dear 2027 ❤️");
+    assert.equal(ONBOARDING_STEPS[0].title, "Welcome to GridSpark ❤️");
     assert.match(
       ONBOARDING_STEPS[0].body,
       /celebrate friendship, create memories, share surprises/i
     );
-    assert.equal(ONBOARDING_STEPS[6].title, "You're all set! ✨");
+    assert.equal(ONBOARDING_STEPS[1].badge, "Discover GridSpark");
+    assert.equal(ONBOARDING_STEPS[2].title, "Create your first workspace.");
+    assert.match(ONBOARDING_STEPS[3].body, /Explore GridSpark/i);
+    assert.equal(ONBOARDING_STEPS[4].title, "Invite your friends.");
+    assert.equal(ONBOARDING_STEPS[5].title, "Save your favourite memories.");
+    assert.equal(ONBOARDING_STEPS[6].title, "Enjoy your GridSpark experience.");
     assert.equal(ONBOARDING_STEPS[6].body, "Your special moments are waiting.");
+    for (const step of ONBOARDING_STEPS) {
+      assert.equal(/dear\s*2027|explore\s*2027/i.test(`${step.badge} ${step.title} ${step.body}`), false);
+    }
 
     const featuresText = (ONBOARDING_STEPS[3].highlights ?? []).join(" ");
     for (const feature of [

@@ -144,7 +144,7 @@ export function ReceivedWishesPanel({
           <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono">
             supabase/migrations/0011_received_wishes.sql
           </code>{" "}
-          in your <strong>dear-2027-test</strong> Supabase SQL Editor to enable
+          in your <strong>Supabase SQL Editor</strong> to enable
           visitor wishes.
         </div>
       ) : null}

@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Dear 2027 / GridSpark",
+  title: "Privacy Policy — GridSpark",
   description:
-    "How Dear 2027 / GridSpark handles account information, private workspaces, media uploads, and shared links.",
+    "How GridSpark handles account information, private workspaces, media uploads, and shared links.",
 };
 
 export default function PrivacyPage() {
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
             href="/"
             className="text-xs font-medium text-amber-200 hover:text-white"
           >
-            ← Back to Dear 2027
+            ← Back to GridSpark
           </Link>
         </div>
       </div>

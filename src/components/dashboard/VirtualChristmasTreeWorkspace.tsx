@@ -463,7 +463,7 @@ export function VirtualChristmasTreeWorkspace({
     <div className="space-y-6">
       {migrationPending ? (
         <div className="rounded-2xl border border-amber-300/40 bg-amber-500/15 p-4 text-xs text-amber-100">
-          Our Virtual Christmas Tree requires database migration 0008 on `dear-2027-test`.
+          Our Virtual Christmas Tree requires database migration 0008.
         </div>
       ) : null}
 

@@ -157,7 +157,7 @@ export function FriendsHubClient({
               <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono">
                 supabase/migrations/0009_friendships_and_personal_invites.sql
               </code>{" "}
-              in your <strong>dear-2027-test</strong> Supabase SQL Editor to
+              in your <strong>Supabase SQL Editor</strong> to
               enable personal invitation links and independent per-friend
               workspaces.
             </p>
