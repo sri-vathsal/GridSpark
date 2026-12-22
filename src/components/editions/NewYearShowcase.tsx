@@ -100,41 +100,41 @@ export function NewYearShowcase() {
         aria-label="New Year 2027 Features"
         className="relative z-10 mx-auto w-full max-w-[1440px] px-4 pb-16 pt-4 sm:px-6 lg:px-8"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {NEW_YEAR_FEATURES.map((feature) => (
             <CinemaTiltCard
               key={feature.key}
               glowTone={feature.key === "midnight_premiere" ? "gold" : "violet"}
-              className="newyear-card group flex h-full flex-col items-center rounded-2xl px-4 pb-5 pt-6 text-center transition-all duration-300"
+              className="newyear-card group flex h-full flex-col items-center rounded-3xl px-6 pb-7 pt-7 text-center shadow-[0_14px_34px_rgba(6,8,28,0.6)] transition-all duration-300 active:scale-[0.985] sm:rounded-2xl sm:px-4 sm:pb-5 sm:pt-6 sm:shadow-none"
             >
               {/* Top outline icon */}
-              <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04]">
+              <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/25 bg-white/[0.06] sm:h-10 sm:w-10 sm:rounded-xl sm:border-transparent sm:bg-white/[0.04]">
                 <FeatureHeaderIcon featureKey={feature.key} />
               </div>
 
               {/* Italic serif title */}
-              <h2 className="font-display relative z-10 mt-2.5 text-xl font-semibold italic leading-snug text-white drop-shadow">
+              <h2 className="font-display relative z-10 mt-3 text-2xl font-semibold italic leading-snug text-white drop-shadow sm:mt-2.5 sm:text-xl">
                 {feature.title}
               </h2>
 
               {/* Concise 2-line description */}
-              <p className="relative z-10 mt-2 text-xs leading-relaxed text-[#d8d4f2]/90">
+              <p className="relative z-10 mt-2 text-sm leading-relaxed text-[#d8d4f2]/95 sm:text-xs sm:text-[#d8d4f2]/90">
                 {feature.description}
               </p>
 
               {/* Centered illustrated centerpiece */}
-              <div className="relative z-10 my-4 flex flex-1 items-center justify-center transition-transform duration-300 group-hover:scale-105">
+              <div className="relative z-10 my-5 flex flex-1 items-center justify-center transition-transform duration-300 group-hover:scale-105 sm:my-4">
                 <NewYearCardArtwork featureKey={feature.key} />
               </div>
 
               {/* Bottom light-lavender pill CTA */}
               <Link
                 href={`/dashboard/new-year?feature=${feature.key}`}
-                className="newyear-card-cta relative z-10 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
+                className="newyear-card-cta relative z-10 inline-flex min-h-[46px] w-full max-w-[240px] items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition hover:brightness-105 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 sm:min-h-0 sm:max-w-none sm:gap-1.5 sm:px-4 sm:py-2 sm:text-xs"
               >
                 <span>{feature.ctaLabel}</span>
                 <ArrowRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 sm:h-3.5 sm:w-3.5"
                   aria-hidden="true"
                 />
               </Link>

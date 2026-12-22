@@ -1140,32 +1140,75 @@ export function NewYearWorkspacePanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:gap-2">
         {(
           [
-            ["bestie_check", `Bestie Check (${attempts.length})`],
-            ["prediction_bingo", `Prediction Bingo (${stamps.length})`],
-            ["resolution_2027", `2027 Resolutions (${resolutions.length})`],
-            ["midnight_premiere", "Midnight Premiere"],
+            [
+              "bestie_check",
+              `Bestie Check (${attempts.length})`,
+              "Fun friendship challenge & live score",
+            ],
+            [
+              "prediction_bingo",
+              `Prediction Bingo (${stamps.length})`,
+              "Interactive 2027 bingo predictions",
+            ],
+            [
+              "resolution_2027",
+              `2027 Resolutions (${resolutions.length})`,
+              "Goals, dreams & shared promises",
+            ],
+            [
+              "midnight_premiere",
+              "Midnight Premiere",
+              "Our Story cinematic photo & video reveal",
+            ],
           ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => {
-              setTab(key);
-              setStatusMsg(null);
-              setErrorMsg(null);
-            }}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-              tab === key
-                ? "nav-pill-active text-white"
-                : "border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+        ).map(([key, label, subtitle]) => {
+          const selected = tab === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                setTab(key);
+                setStatusMsg(null);
+                setErrorMsg(null);
+              }}
+              className={`group flex min-h-[68px] w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left transition active:scale-[0.985] sm:min-h-0 sm:w-auto sm:rounded-full sm:px-4 sm:py-1.5 sm:text-xs sm:font-semibold ${
+                selected
+                  ? "nav-pill-active text-white shadow-[0_10px_28px_rgba(139,92,246,0.28)] sm:shadow-none"
+                  : "border border-violet-300/25 bg-[linear-gradient(135deg,rgba(19,21,54,0.85)_0%,rgba(49,26,92,0.45)_100%)] text-slate-100 hover:bg-white/10 sm:border-white/15 sm:bg-white/5 sm:bg-none sm:text-slate-200"
+              }`}
+            >
+              <span
+                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border sm:hidden ${
+                  selected
+                    ? "border-violet-300/55 bg-violet-400/20"
+                    : "border-white/15 bg-black/25"
+                }`}
+              >
+                {key === "bestie_check" ? (
+                  <ClipboardCheck className="h-5 w-5 text-violet-200" aria-hidden="true" />
+                ) : key === "prediction_bingo" ? (
+                  <Grid3X3 className="h-5 w-5 text-cyan-200" aria-hidden="true" />
+                ) : key === "resolution_2027" ? (
+                  <Sparkles className="h-5 w-5 text-amber-200" aria-hidden="true" />
+                ) : (
+                  <Clapperboard className="h-5 w-5 text-[#f5d58a]" aria-hidden="true" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1 sm:flex-none">
+                <span className="block text-[15px] font-bold leading-snug sm:text-xs sm:font-semibold">
+                  {label}
+                </span>
+                <span className="mt-0.5 block text-xs font-normal text-slate-200/80 sm:hidden">
+                  {subtitle}
+                </span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {errorMsg ? (

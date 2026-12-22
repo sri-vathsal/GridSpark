@@ -104,16 +104,16 @@ export function ChristmasSharedExperience({
   if (activeTab === "unsaid_chapter") {
     return (
       <div className="space-y-5">
-        <div className="rounded-3xl border border-[#e6bc73]/40 bg-[linear-gradient(155deg,rgba(79,11,26,0.88)_0%,rgba(13,66,45,0.58)_100%)] p-5 sm:p-6">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e6bc73]/45 bg-[#e6bc73]/15">
-              <Heart className="h-4 w-4 text-rose-200" aria-hidden="true" />
+        <div className="rounded-3xl border border-[#e6bc73]/45 bg-[linear-gradient(155deg,rgba(79,11,26,0.92)_0%,rgba(13,66,45,0.65)_100%)] p-5 shadow-[0_14px_36px_rgba(230,188,115,0.16)] sm:p-6">
+          <div className="flex items-center gap-3.5 sm:gap-3">
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#e6bc73]/50 bg-[#e6bc73]/18 shadow-[0_0_20px_rgba(230,188,115,0.2)] sm:h-10 sm:w-10 sm:rounded-full">
+              <Heart className="h-5 w-5 text-rose-200 sm:h-4 sm:w-4" aria-hidden="true" />
             </span>
             <div>
               <h3 className="font-display text-2xl italic text-white">
                 The Unsaid Chapter
               </h3>
-              <p className="text-xs text-slate-200/85">
+              <p className="text-[13px] leading-snug text-slate-200/90 sm:text-xs sm:text-slate-200/85">
                 Private Christmas notes visible only inside this shared
                 friendship workspace.
               </p>

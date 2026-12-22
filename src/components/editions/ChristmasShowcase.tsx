@@ -95,6 +95,7 @@ export function ChristmasShowcase() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {CHRISTMAS_FEATURES.map((feature, idx) => {
             const isGreen = idx % 2 === 1;
+            const isUnsaid = feature.key === "unsaid_chapter";
             const cardClass = isGreen
               ? "christmas-card-green"
               : "christmas-card-burgundy";
@@ -104,41 +105,51 @@ export function ChristmasShowcase() {
               <CinemaTiltCard
                 key={feature.key}
                 glowTone={glowTone}
-                className={`${cardClass} group flex h-full flex-col items-center overflow-hidden rounded-2xl px-5 pb-6 pt-6 text-center transition-all duration-300`}
+                className={`${cardClass} group flex h-full flex-col items-center overflow-hidden rounded-3xl px-6 pb-7 pt-7 text-center transition-all duration-300 active:scale-[0.985] sm:rounded-2xl sm:px-5 sm:pb-6 sm:pt-6 ${
+                  isUnsaid
+                    ? "ring-2 ring-[#e6bc73]/60 shadow-[0_18px_46px_rgba(230,188,115,0.28)] sm:ring-0 sm:shadow-none"
+                    : "shadow-[0_14px_34px_rgba(16,2,6,0.5)] sm:shadow-none"
+                }`}
               >
                 {/* Delicate corner snowflake accents */}
                 <Snowflake
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#fbe3a4]/20"
+                  className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#fbe3a4]/25"
                 />
                 <Snowflake
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-[#fbe3a4]/20"
+                  className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-[#fbe3a4]/25"
                 />
 
+                {isUnsaid ? (
+                  <span className="relative z-10 mb-2 inline-flex items-center gap-1 rounded-full border border-[#e6bc73]/55 bg-[#e6bc73]/18 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#fde8bd] sm:hidden">
+                    Featured Experience
+                  </span>
+                ) : null}
+
                 {/* Large illustrated feature artwork */}
-                <div className="relative z-10 flex h-32 items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                <div className="relative z-10 flex h-36 items-center justify-center transition-transform duration-300 group-hover:scale-105 sm:h-32">
                   <ChristmasCardArtwork featureKey={feature.key} />
                 </div>
 
                 {/* Italic serif title */}
-                <h2 className="font-display relative z-10 mt-3 text-2xl font-semibold italic leading-snug text-[#fff8ee] drop-shadow">
+                <h2 className="font-display relative z-10 mt-3 text-[26px] font-semibold italic leading-snug text-[#fff8ee] drop-shadow sm:text-2xl">
                   {feature.title}
                 </h2>
 
                 {/* Concise 2-line description */}
-                <p className="relative z-10 mt-2 flex-1 text-xs leading-relaxed text-[#f3e7e6]/90 sm:text-[13px]">
+                <p className="relative z-10 mt-2.5 flex-1 text-sm leading-relaxed text-[#f3e7e6]/95 sm:mt-2 sm:text-[13px] sm:text-[#f3e7e6]/90">
                   {feature.description}
                 </p>
 
                 {/* Bottom champagne-gold pill CTA */}
                 <Link
                   href={`/dashboard/christmas?feature=${feature.key}`}
-                  className="christmas-gold-cta relative z-10 mt-5 inline-flex w-full max-w-[200px] items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5d594]"
+                  className="christmas-gold-cta relative z-10 mt-6 inline-flex min-h-[46px] w-full max-w-[240px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5d594] sm:mt-5 sm:min-h-0 sm:max-w-[200px] sm:gap-1.5 sm:px-5 sm:py-2.5 sm:text-xs"
                 >
                   <span>{feature.ctaLabel}</span>
                   <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 sm:h-3.5 sm:w-3.5"
                     aria-hidden="true"
                   />
                 </Link>

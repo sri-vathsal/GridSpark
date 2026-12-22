@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getAuthenticatedSession } from "@/lib/profiles";
 import { jsonError, jsonOk } from "@/lib/http";
+import { deleteAnonymousVisitorForOwner } from "@/lib/visitors";
 
 const uuidSchema = z.string().uuid();
 
@@ -17,6 +18,18 @@ export async function DELETE(
     const { visitorId } = await context.params;
     if (!uuidSchema.safeParse(visitorId).success) {
       return jsonError("Invalid visitor identifier.", 400);
+    }
+
+    const kind = new URL(_request.url).searchParams.get("kind");
+    if (kind === "anon") {
+      const removed = await deleteAnonymousVisitorForOwner(
+        session.user.id,
+        visitorId
+      );
+      if (!removed) {
+        return jsonError("Anonymous visitor entry not found.", 404);
+      }
+      return jsonOk({ removed: true });
     }
 
     // Strict owner-scoped deletion via user-authenticated RLS client

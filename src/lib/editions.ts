@@ -10,7 +10,6 @@ export const SHARED_NAV_ITEMS = [
   { label: "New Year", href: "/new-year", edition: "new-year" as SeasonalEdition },
   { label: "My Friends", href: "/friends", edition: null },
   { label: "How it Works", href: "/how-it-works", edition: null },
-  { label: "Premium", href: "/premium", edition: null },
 ] as const;
 
 export const CHRISTMAS_FEATURES: readonly EditionFeatureMeta<ChristmasSubTabKey>[] = [

@@ -30,7 +30,6 @@ export const AUTO_OPEN_ALLOWED_PATHS: readonly string[] = [
   "/christmas",
   "/new-year",
   "/how-it-works",
-  "/premium",
 ];
 
 export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [

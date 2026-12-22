@@ -5,7 +5,10 @@ import {
   getOrCreatePersonalInvite,
   listFriendshipsForUser,
 } from "@/lib/friendships";
-import { listDiscoveredVisitorsForOwner } from "@/lib/visitors";
+import {
+  listAnonymousVisitorsForOwner,
+  listDiscoveredVisitorsForOwner,
+} from "@/lib/visitors";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +24,11 @@ export default async function FriendsPage() {
     );
   }
 
-  const [inviteRes, friendsRes, visitorsRes] = await Promise.all([
+  const [inviteRes, friendsRes, visitorsRes, anonVisitorsRes] = await Promise.all([
     getOrCreatePersonalInvite(data.profile.id),
     listFriendshipsForUser(data.profile.id),
     listDiscoveredVisitorsForOwner(data.profile.id),
+    listAnonymousVisitorsForOwner(data.profile.id),
   ]);
 
   return (
@@ -33,6 +37,7 @@ export default async function FriendsPage() {
       initialInviteCode={inviteRes.invite?.invite_code ?? null}
       initialFriends={friendsRes.friends}
       initialVisitors={visitorsRes.visitors}
+      initialAnonymousVisitors={anonVisitorsRes.anonymousVisitors}
       migrationPending={inviteRes.migrationMissing || friendsRes.migrationMissing}
     />
   );

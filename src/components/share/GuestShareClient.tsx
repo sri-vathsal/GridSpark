@@ -979,15 +979,16 @@ export function GuestShareClient({
           </form>
         ) : (
           <>
-            {/* Feature Selector Pills — exact ChristmasInboxPanel.tsx markup on Christmas */}
+            {/* Feature Selector — Large tactile cards on mobile, sleek pills on sm+ */}
             <div
               role="tablist"
               aria-label="Seasonal experiences"
-              className="flex flex-wrap gap-2"
+              className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:gap-2"
             >
               {availableTabs.map((tab) => {
                 const selected = activeTab === tab.key;
                 if (isChristmas) {
+                  const isUnsaid = tab.key === "unsaid_chapter";
                   return (
                     <button
                       key={tab.key}
@@ -998,25 +999,40 @@ export function GuestShareClient({
                         setActiveTab(tab.key);
                         setFeedback(null);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                      className={`group flex min-h-[68px] w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left transition active:scale-[0.985] sm:min-h-0 sm:w-auto sm:gap-1.5 sm:rounded-full sm:px-4 sm:py-2 sm:text-xs sm:font-semibold ${
                         selected
-                          ? "christmas-nav-pill-active text-[#fff6e5]"
-                          : "border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
+                          ? "christmas-nav-pill-active text-[#fff6e5] shadow-[0_10px_28px_rgba(230,188,115,0.22)] sm:shadow-none"
+                          : isUnsaid
+                            ? "border border-[#e6bc73]/45 bg-[linear-gradient(135deg,rgba(79,11,26,0.75)_0%,rgba(13,66,45,0.45)_100%)] text-[#fff6e5] shadow-[0_8px_22px_rgba(230,188,115,0.12)] sm:border-white/15 sm:bg-white/5 sm:bg-none sm:text-slate-200 sm:shadow-none sm:hover:bg-white/10"
+                            : "border border-white/15 bg-white/[0.06] text-slate-100 hover:bg-white/10 sm:bg-white/5 sm:text-slate-200"
                       }`}
                     >
-                      {tab.key === "unsaid_chapter" ? (
-                        <Heart className="h-3.5 w-3.5 text-rose-300" aria-hidden="true" />
-                      ) : tab.key === "virtual_christmas_tree" ? (
-                        <TreePine className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-                      ) : tab.key === "friendship_awards" ? (
-                        <Award className="h-3.5 w-3.5 text-[#f5d594]" aria-hidden="true" />
-                      ) : (
-                        <Gift className="h-3.5 w-3.5 text-[#f5d594]" aria-hidden="true" />
-                      )}
-                      <span>
-                        {tab.key === "virtual_christmas_tree"
-                          ? "Our Virtual Christmas Tree 🎄"
-                          : tab.title}
+                      <span
+                        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border sm:h-auto sm:w-auto sm:rounded-none sm:border-0 sm:bg-transparent ${
+                          selected
+                            ? "border-[#e6bc73]/55 bg-[#e6bc73]/20"
+                            : "border-white/15 bg-black/25"
+                        }`}
+                      >
+                        {tab.key === "unsaid_chapter" ? (
+                          <Heart className="h-5 w-5 text-rose-300 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                        ) : tab.key === "virtual_christmas_tree" ? (
+                          <TreePine className="h-5 w-5 text-emerald-300 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                        ) : tab.key === "friendship_awards" ? (
+                          <Award className="h-5 w-5 text-[#f5d594] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Gift className="h-5 w-5 text-[#f5d594] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1 sm:flex-none">
+                        <span className="block text-[15px] font-bold leading-snug sm:text-xs sm:font-semibold">
+                          {tab.key === "virtual_christmas_tree"
+                            ? "Our Virtual Christmas Tree 🎄"
+                            : tab.title}
+                        </span>
+                        <span className="mt-0.5 block text-xs font-normal text-slate-200/80 sm:hidden">
+                          {tab.description}
+                        </span>
                       </span>
                     </button>
                   );
@@ -1031,13 +1047,29 @@ export function GuestShareClient({
                       setActiveTab(tab.key);
                       setFeedback(null);
                     }}
-                    className={`rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                    className={`group flex min-h-[68px] w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left transition active:scale-[0.985] sm:min-h-0 sm:w-auto sm:rounded-full sm:px-4 sm:py-2 sm:text-sm sm:font-semibold ${
                       selected
-                        ? "nav-pill-active text-white"
-                        : "border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
+                        ? "nav-pill-active text-white shadow-[0_10px_28px_rgba(139,92,246,0.28)] sm:shadow-none"
+                        : "border border-violet-300/25 bg-[linear-gradient(135deg,rgba(19,21,54,0.85)_0%,rgba(49,26,92,0.45)_100%)] text-slate-100 hover:bg-white/10 sm:border-white/15 sm:bg-white/5 sm:bg-none sm:text-slate-200"
                     }`}
                   >
-                    {tab.title}
+                    <span
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border sm:hidden ${
+                        selected
+                          ? "border-violet-300/55 bg-violet-400/20"
+                          : "border-white/15 bg-black/25"
+                      }`}
+                    >
+                      <Sparkles className="h-5 w-5 text-violet-200" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1 sm:flex-none">
+                      <span className="block text-[15px] font-bold leading-snug sm:text-sm sm:font-semibold">
+                        {tab.title}
+                      </span>
+                      <span className="mt-0.5 block text-xs font-normal text-slate-200/80 sm:hidden">
+                        {tab.description}
+                      </span>
+                    </span>
                   </button>
                 );
               })}

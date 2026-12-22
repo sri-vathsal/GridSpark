@@ -9,7 +9,6 @@ import {
   Bell,
   CheckCheck,
   ChevronDown,
-  Crown,
   Gift,
   HelpCircle,
   Loader2,
@@ -48,9 +47,6 @@ function renderNavIcon(label: string, isChristmas: boolean) {
         aria-hidden="true"
       />
     );
-  }
-  if (label === "Premium") {
-    return <Crown className="h-4 w-4 text-amber-300" aria-hidden="true" />;
   }
   return null;
 }

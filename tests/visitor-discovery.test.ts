@@ -87,4 +87,52 @@ describe("Automatic visitor discovery & My Friends integration (migration 0015)"
     assert.ok(friendsHub.includes("Open Christmas"));
     assert.ok(friendsHub.includes("Open New Year"));
   });
+
+  it("lists non-signed-in anonymous visitors cleanly, prevents duplicates after sign-in, and scopes deletion to owner", () => {
+    const visitorsLib = readRepo("src/lib/visitors.ts");
+    const visitorDeleteRoute = readRepo("src/app/api/visitors/[visitorId]/route.ts");
+    const friendsPage = readRepo("src/app/friends/page.tsx");
+    const friendsApi = readRepo("src/app/api/friends/route.ts");
+    const friendsHub = readRepo("src/components/friends/FriendsHubClient.tsx");
+
+    // Filters out converted anonymous rows so signed-in users never appear twice
+    assert.ok(visitorsLib.includes("listAnonymousVisitorsForOwner"));
+    assert.ok(visitorsLib.includes('.is("converted_user_id", null)'));
+    assert.ok(visitorsLib.includes("deleteAnonymousVisitorForOwner"));
+    assert.ok(visitorsLib.includes('.eq("owner_id", ownerId)'));
+    // Never exposes token hash in AnonymousVisitorSummary
+    assert.equal(visitorsLib.includes("anon_token_hash: r."), false);
+
+    // Owner-scoped deletion for anonymous entries
+    assert.ok(visitorDeleteRoute.includes('kind === "anon"'));
+    assert.ok(visitorDeleteRoute.includes("deleteAnonymousVisitorForOwner"));
+
+    // Wired into Friends page, API, and UI
+    assert.ok(friendsPage.includes("listAnonymousVisitorsForOwner(data.profile.id)"));
+    assert.ok(friendsApi.includes("anonymousVisitors"));
+    assert.ok(visitorsLib.includes('label: "Guest Visitor"'));
+    assert.ok(friendsHub.includes("Anonymous Visitors"));
+    assert.ok(friendsHub.includes("{anon.label}"));
+    assert.ok(friendsHub.includes("Not signed in yet"));
+    assert.ok(friendsHub.includes("formatDisplayDateTime"));
+  });
+
+  it("removes the /premium page and all Premium navigation/SEO references without dropping DB schema", () => {
+    assert.equal(
+      fs.existsSync(path.join(process.cwd(), "src/app/premium/page.tsx")),
+      false
+    );
+    const editions = readRepo("src/lib/editions.ts");
+    const onboarding = readRepo("src/lib/onboarding.ts");
+    const robots = readRepo("src/app/robots.ts");
+    const sitemap = readRepo("src/app/sitemap.ts");
+    const topNav = readRepo("src/components/layout/TopNav.tsx");
+
+    assert.equal(editions.includes("/premium"), false);
+    assert.equal(editions.includes('"Premium"'), false);
+    assert.equal(onboarding.includes("/premium"), false);
+    assert.equal(robots.includes("/premium"), false);
+    assert.equal(sitemap.includes("/premium"), false);
+    assert.equal(topNav.includes("Premium"), false);
+  });
 });

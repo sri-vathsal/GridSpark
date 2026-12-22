@@ -38,6 +38,18 @@ export interface DiscoveredVisitorSummary {
   newYearHasPasscode: boolean;
 }
 
+export interface AnonymousVisitorSummary {
+  anonRecordId: string;
+  label: string;
+  sourceType: VisitorSourceType;
+  sourceLabel: string;
+  edition: SeasonalEdition | null;
+  visitCount: number;
+  firstVisitedAt: string;
+  lastVisitedAt: string;
+  signedInLater: boolean;
+}
+
 function isMissing0015Error(
   err: { code?: string; message?: string } | null | undefined
 ): boolean {
@@ -436,4 +448,147 @@ export async function listDiscoveredVisitorsForOwner(ownerId: string): Promise<{
   });
 
   return { visitors, migrationMissing: false };
+}
+
+function buildFallbackSourceLabel(
+  sourceType: VisitorSourceType,
+  edition: SeasonalEdition | null
+): string {
+  if (sourceType === "invite_link") return "Personal Invite Link";
+  if (edition === "christmas") return "Christmas 2026 Shared Link";
+  if (edition === "new-year") return "New Year 2027 Shared Link";
+  return "Shared Workspace Link";
+}
+
+/**
+ * Lists non-signed-in (anonymous) visits to `ownerId`'s shared or invite links
+ * that have not yet converted into an authenticated GridSpark user.
+ * Never exposes token hashes, IP addresses, or private user fields.
+ */
+export async function listAnonymousVisitorsForOwner(ownerId: string): Promise<{
+  anonymousVisitors: AnonymousVisitorSummary[];
+  migrationMissing: boolean;
+}> {
+  const admin = createSupabaseAdminClient();
+  const db = admin as unknown as {
+    from: (t: string) => {
+      select: (cols: string) => {
+        eq: (c: string, v: string) => {
+          is: (c2: string, v2: null) => {
+            order: (col: string, opts: { ascending: boolean }) => {
+              limit: (n: number) => Promise<{
+                data: Array<{
+                  id: string;
+                  source_type: VisitorSourceType;
+                  source_space_id: string | null;
+                  edition: SeasonalEdition | null;
+                  visit_count: number;
+                  first_visited_at: string;
+                  last_visited_at: string;
+                }> | null;
+                error: { code?: string; message?: string } | null;
+              }>;
+            };
+          };
+        };
+      };
+    };
+  };
+
+  const { data: rows, error } = await db
+    .from("anonymous_link_visits")
+    .select(
+      "id, source_type, source_space_id, edition, visit_count, first_visited_at, last_visited_at"
+    )
+    .eq("owner_id", ownerId)
+    .is("converted_user_id", null)
+    .order("last_visited_at", { ascending: false })
+    .limit(200);
+
+  if (isMissing0015Error(error)) {
+    return { anonymousVisitors: [], migrationMissing: true };
+  }
+  if (!rows || rows.length === 0) {
+    return { anonymousVisitors: [], migrationMissing: false };
+  }
+
+  const spaceIds = Array.from(
+    new Set(
+      rows
+        .map((r) => r.source_space_id)
+        .filter((id): id is string => typeof id === "string" && id.length > 0)
+    )
+  );
+
+  const spaceTitleMap = new Map<string, string>();
+  if (spaceIds.length > 0) {
+    const { data: spaces } = await (admin as unknown as {
+      from: (t: string) => {
+        select: (cols: string) => {
+          in: (c: string, vals: string[]) => Promise<{
+            data: Array<{ id: string; title: string | null }> | null;
+          }>;
+        };
+      };
+    })
+      .from("user_spaces")
+      .select("id, title")
+      .in("id", spaceIds);
+
+    for (const s of spaces ?? []) {
+      if (s.title && s.title.trim()) {
+        spaceTitleMap.set(s.id, s.title.trim());
+      }
+    }
+  }
+
+  const anonymousVisitors: AnonymousVisitorSummary[] = rows.map((r) => ({
+    anonRecordId: r.id,
+    label: "Guest Visitor",
+    sourceType: r.source_type,
+    sourceLabel:
+      (r.source_space_id ? spaceTitleMap.get(r.source_space_id) : null) ??
+      buildFallbackSourceLabel(r.source_type, r.edition),
+    edition: r.edition,
+    visitCount: r.visit_count,
+    firstVisitedAt: r.first_visited_at,
+    lastVisitedAt: r.last_visited_at,
+    signedInLater: false,
+  }));
+
+  return { anonymousVisitors, migrationMissing: false };
+}
+
+/**
+ * Deletes a single anonymous visitor entry strictly scoped to `ownerId`.
+ */
+export async function deleteAnonymousVisitorForOwner(
+  ownerId: string,
+  anonRecordId: string
+): Promise<boolean> {
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await (admin as unknown as {
+    from: (t: string) => {
+      delete: () => {
+        eq: (c: string, v: string) => {
+          eq: (c2: string, v2: string) => {
+            select: (cols: string) => {
+              maybeSingle: () => Promise<{
+                data: { id: string } | null;
+                error: { message?: string } | null;
+              }>;
+            };
+          };
+        };
+      };
+    };
+  })
+    .from("anonymous_link_visits")
+    .delete()
+    .eq("id", anonRecordId)
+    .eq("owner_id", ownerId)
+    .select("id")
+    .maybeSingle();
+
+  return !error && Boolean(data);
 }

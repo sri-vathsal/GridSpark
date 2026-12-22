@@ -237,10 +237,19 @@ export function ChristmasInboxPanel({
 
   return (
     <div className="space-y-6">
-      {/* Christmas Feature Tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Christmas Feature Tabs — Large tactile cards on mobile, sleek pills on sm+ */}
+      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:gap-2">
         {availableTabs.map((tab) => {
           const active = activeTab === tab.key;
+          const isUnsaid = tab.key === "unsaid_chapter";
+          const mobileSubtitle =
+            tab.key === "unsaid_chapter"
+              ? "Heartfelt private notes & keepsake letters"
+              : tab.key === "virtual_christmas_tree"
+                ? "Decorate your shared festive tree together"
+                : tab.key === "friendship_awards"
+                  ? "Give & reveal special friendship titles"
+                  : "Wrap & schedule Christmas Day surprises";
           return (
             <button
               key={tab.key}
@@ -249,22 +258,39 @@ export function ChristmasInboxPanel({
                 setActiveTab(tab.key);
                 setStatusText(null);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+              className={`group flex min-h-[68px] w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left transition active:scale-[0.985] sm:min-h-0 sm:w-auto sm:gap-1.5 sm:rounded-full sm:px-4 sm:py-2 sm:text-xs sm:font-semibold ${
                 active
-                  ? "christmas-nav-pill-active text-[#fff6e5]"
-                  : "border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
+                  ? "christmas-nav-pill-active text-[#fff6e5] shadow-[0_10px_28px_rgba(230,188,115,0.22)] sm:shadow-none"
+                  : isUnsaid
+                    ? "border border-[#e6bc73]/45 bg-[linear-gradient(135deg,rgba(79,11,26,0.75)_0%,rgba(13,66,45,0.45)_100%)] text-[#fff6e5] shadow-[0_8px_22px_rgba(230,188,115,0.12)] sm:border-white/15 sm:bg-white/5 sm:bg-none sm:text-slate-200 sm:shadow-none sm:hover:bg-white/10"
+                    : "border border-white/15 bg-white/[0.06] text-slate-100 hover:bg-white/10 sm:bg-white/5 sm:text-slate-200"
               }`}
             >
-              {tab.key === "unsaid_chapter" ? (
-                <Heart className="h-3.5 w-3.5 text-rose-300" aria-hidden="true" />
-              ) : tab.key === "virtual_christmas_tree" ? (
-                <TreePine className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-              ) : tab.key === "friendship_awards" ? (
-                <Award className="h-3.5 w-3.5 text-[#f5d594]" aria-hidden="true" />
-              ) : (
-                <Gift className="h-3.5 w-3.5 text-[#f5d594]" aria-hidden="true" />
-              )}
-              <span>{tab.label}</span>
+              <span
+                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border sm:h-auto sm:w-auto sm:rounded-none sm:border-0 sm:bg-transparent ${
+                  active
+                    ? "border-[#e6bc73]/55 bg-[#e6bc73]/20"
+                    : "border-white/15 bg-black/25"
+                }`}
+              >
+                {tab.key === "unsaid_chapter" ? (
+                  <Heart className="h-5 w-5 text-rose-300 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                ) : tab.key === "virtual_christmas_tree" ? (
+                  <TreePine className="h-5 w-5 text-emerald-300 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                ) : tab.key === "friendship_awards" ? (
+                  <Award className="h-5 w-5 text-[#f5d594] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                ) : (
+                  <Gift className="h-5 w-5 text-[#f5d594] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1 sm:flex-none">
+                <span className="block text-[15px] font-bold leading-snug sm:text-xs sm:font-semibold">
+                  {tab.label}
+                </span>
+                <span className="mt-0.5 block text-xs font-normal text-slate-200/80 sm:hidden">
+                  {mobileSubtitle}
+                </span>
+              </span>
             </button>
           );
         })}
@@ -279,16 +305,16 @@ export function ChristmasInboxPanel({
       {/* 1. THE UNSAID CHAPTER (Two-Way Private Friendship Messaging) */}
       {activeTab === "unsaid_chapter" ? (
         <div className="space-y-5">
-          <div className="rounded-3xl border border-[#e6bc73]/40 bg-[linear-gradient(155deg,rgba(79,11,26,0.88)_0%,rgba(13,66,45,0.58)_100%)] p-5 sm:p-6">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e6bc73]/45 bg-[#e6bc73]/15">
-                <Heart className="h-4 w-4 text-rose-200" aria-hidden="true" />
+          <div className="rounded-3xl border border-[#e6bc73]/45 bg-[linear-gradient(155deg,rgba(79,11,26,0.92)_0%,rgba(13,66,45,0.65)_100%)] p-5 shadow-[0_14px_36px_rgba(230,188,115,0.16)] sm:p-6">
+            <div className="flex items-center gap-3.5 sm:gap-3">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#e6bc73]/50 bg-[#e6bc73]/18 shadow-[0_0_20px_rgba(230,188,115,0.2)] sm:h-10 sm:w-10 sm:rounded-full">
+                <Heart className="h-5 w-5 text-rose-200 sm:h-4 sm:w-4" aria-hidden="true" />
               </span>
               <div>
                 <h3 className="font-display text-2xl italic text-white">
                   The Unsaid Chapter
                 </h3>
-                <p className="text-xs text-slate-200/85">
+                <p className="text-[13px] leading-snug text-slate-200/90 sm:text-xs sm:text-slate-200/85">
                   Private Christmas notes visible only inside this shared
                   friendship workspace.
                 </p>

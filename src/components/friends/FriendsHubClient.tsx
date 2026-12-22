@@ -4,15 +4,21 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Clock,
+  Eye,
+  Loader2,
+  RefreshCw,
   Search,
   Sparkles,
   Trash2,
   TreePine,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
 import { safeApiRequest } from "@/lib/client-api";
 import type {
+  AnonymousVisitorSummary,
   DiscoveredVisitorStatus,
   DiscoveredVisitorSummary,
 } from "@/lib/visitors";
@@ -25,6 +31,19 @@ function formatDisplayDate(iso: string): string {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+}
+
+function formatDisplayDateTime(iso: string): string {
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return "Recently";
+  return new Date(ts).toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
     timeZone: "Asia/Kolkata",
   });
 }
@@ -86,20 +105,28 @@ function FriendAvatar({
 export function FriendsHubClient({
   initialFriends,
   initialVisitors = [],
+  initialAnonymousVisitors = [],
   migrationPending,
 }: {
   profile: Profile;
   initialInviteCode: string | null;
   initialFriends: FriendSummary[];
   initialVisitors?: DiscoveredVisitorSummary[];
+  initialAnonymousVisitors?: AnonymousVisitorSummary[];
   migrationPending: boolean;
 }) {
   const [friends, setFriends] = useState<FriendSummary[]>(initialFriends);
   const [visitors, setVisitors] =
     useState<DiscoveredVisitorSummary[]>(initialVisitors);
+  const [anonymousVisitors, setAnonymousVisitors] = useState<
+    AnonymousVisitorSummary[]
+  >(initialAnonymousVisitors);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [removingVisitorId, setRemovingVisitorId] = useState<string | null>(
     null
   );
+  const [removingAnonId, setRemovingAnonId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"recent" | "name" | "newest">("recent");
 
@@ -149,6 +176,30 @@ export function FriendsHubClient({
     });
   }, [visitors, search, sortBy]);
 
+  const handleRefreshHub = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    setLoadError(null);
+    try {
+      const res = await safeApiRequest<{
+        friends?: FriendSummary[];
+        visitors?: DiscoveredVisitorSummary[];
+        anonymousVisitors?: AnonymousVisitorSummary[];
+      }>("/api/friends", { method: "GET" });
+      if (!res.ok || !res.data) {
+        setLoadError(res.error ?? "Unable to refresh friends and visitors.");
+        return;
+      }
+      if (Array.isArray(res.data.friends)) setFriends(res.data.friends);
+      if (Array.isArray(res.data.visitors)) setVisitors(res.data.visitors);
+      if (Array.isArray(res.data.anonymousVisitors)) {
+        setAnonymousVisitors(res.data.anonymousVisitors);
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   const handleRemoveVisitor = async (visitorRecordId: string) => {
     if (removingVisitorId) return;
     setRemovingVisitorId(visitorRecordId);
@@ -164,6 +215,24 @@ export function FriendsHubClient({
       }
     } finally {
       setRemovingVisitorId(null);
+    }
+  };
+
+  const handleRemoveAnonymousVisitor = async (anonRecordId: string) => {
+    if (removingAnonId) return;
+    setRemovingAnonId(anonRecordId);
+    try {
+      const res = await safeApiRequest<{ removed?: boolean }>(
+        `/api/visitors/${encodeURIComponent(anonRecordId)}?kind=anon`,
+        { method: "DELETE" }
+      );
+      if (res.ok && res.data?.removed) {
+        setAnonymousVisitors((prev) =>
+          prev.filter((v) => v.anonRecordId !== anonRecordId)
+        );
+      }
+    } finally {
+      setRemovingAnonId(null);
     }
   };
 
@@ -212,13 +281,44 @@ export function FriendsHubClient({
               with any connected friend.
             </p>
           </div>
-          <Link
-            href="/"
-            className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-white/10"
-          >
-            Back to GridSpark
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleRefreshHub()}
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
+            >
+              {refreshing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
+            </button>
+            <Link
+              href="/"
+              className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-white/10"
+            >
+              Back to GridSpark
+            </Link>
+          </div>
         </header>
+
+        {loadError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-400/40 bg-rose-950/35 px-4 py-3 text-xs text-rose-100"
+          >
+            <span>{loadError}</span>
+            <button
+              type="button"
+              onClick={() => void handleRefreshHub()}
+              className="rounded-full border border-rose-300/40 bg-rose-500/20 px-3 py-1 font-semibold hover:bg-rose-500/30"
+            >
+              Retry
+            </button>
+          </div>
+        ) : null}
 
         {migrationPending ? (
           <div
@@ -454,6 +554,10 @@ export function FriendsHubClient({
                         </span>
                       </div>
                     </div>
+                    <p className="text-[11px] text-slate-400">
+                      {visitor.visitCount}{" "}
+                      {visitor.visitCount === 1 ? "visit" : "visits"} recorded
+                    </p>
 
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                       {visitor.christmasShareCode ? (
@@ -517,6 +621,146 @@ export function FriendsHubClient({
                       }
                       aria-label={`Remove visitor ${visitor.profile.display_name}`}
                       className="ml-auto rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-rose-500/20 hover:text-rose-200 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Anonymous Visitors (Non-Signed-In) */}
+        <section
+          aria-labelledby="anonymous-visitors-heading"
+          data-testid="anonymous-visitors-section"
+          className="space-y-4 pt-2"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2
+                id="anonymous-visitors-heading"
+                className="font-display text-2xl italic text-white"
+              >
+                Anonymous Visitors ({anonymousVisitors.length})
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-300">
+                Guest visits on your shared links before signing in. When a
+                guest signs in with Google, they move automatically to Shared
+                Link Visitors above.
+              </p>
+            </div>
+          </div>
+
+          {refreshing && anonymousVisitors.length === 0 ? (
+            <div className="rounded-3xl border border-white/10 bg-black/25 p-8 text-center text-xs text-slate-300">
+              <Loader2
+                className="mx-auto mb-2 h-5 w-5 animate-spin text-slate-400"
+                aria-hidden="true"
+              />
+              Loading anonymous visitors...
+            </div>
+          ) : anonymousVisitors.length === 0 ? (
+            <div className="rounded-3xl border border-white/10 bg-black/25 p-8 text-center space-y-2">
+              <Eye
+                className="mx-auto h-6 w-6 text-slate-400"
+                aria-hidden="true"
+              />
+              <p className="text-sm font-medium text-white">
+                No anonymous link visits yet
+              </p>
+              <p className="text-xs text-slate-300">
+                When someone opens your Christmas or New Year share link without
+                signing in, their visit count and timestamps will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {anonymousVisitors.map((anon) => (
+                <article
+                  key={anon.anonRecordId}
+                  data-testid="anonymous-visitor-card"
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-[#0e1330]/65 p-5 shadow-lg transition hover:border-violet-300/40"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        aria-hidden="true"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-slate-300"
+                      >
+                        <UserRound className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-semibold text-white">
+                          {anon.label}
+                        </h3>
+                        <p className="truncate text-xs text-slate-300">
+                          {anon.sourceLabel}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-slate-400/35 bg-slate-500/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-200">
+                        Not signed in yet
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-[11px] text-slate-300">
+                      <div>
+                        <span className="block text-[10px] uppercase tracking-wider text-slate-400">
+                          First Visit
+                        </span>
+                        <span className="font-medium text-slate-100">
+                          {formatDisplayDateTime(anon.firstVisitedAt)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] uppercase tracking-wider text-slate-400">
+                          Last Visit
+                        </span>
+                        <span className="font-medium text-slate-100">
+                          {formatDisplayDateTime(anon.lastVisitedAt)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-slate-200">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        <span>
+                          {anon.visitCount}{" "}
+                          {anon.visitCount === 1 ? "visit" : "visits"}
+                        </span>
+                      </span>
+                      {anon.edition === "christmas" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#e6bc73]/35 bg-[#440916]/60 px-2.5 py-0.5 text-[#fde8bd]">
+                          <TreePine className="h-3 w-3" aria-hidden="true" />
+                          <span>Christmas 2026</span>
+                        </span>
+                      ) : anon.edition === "new-year" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-violet-300/35 bg-violet-950/60 px-2.5 py-0.5 text-violet-100">
+                          <Sparkles className="h-3 w-3" aria-hidden="true" />
+                          <span>New Year 2027</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-slate-300">
+                          <span>Personal Invite</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-white/10 pt-3">
+                    <span className="text-[11px] text-slate-400">
+                      Signed in later: No
+                    </span>
+                    <button
+                      type="button"
+                      disabled={removingAnonId === anon.anonRecordId}
+                      onClick={() =>
+                        void handleRemoveAnonymousVisitor(anon.anonRecordId)
+                      }
+                      aria-label={`Remove anonymous visitor ${anon.anonRecordId}`}
+                      className="rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-rose-500/20 hover:text-rose-200 disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
