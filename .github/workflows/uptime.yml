@@ -18,7 +18,7 @@ jobs:
     steps:
       - name: Probe production health endpoint
         run: |
-          RESPONSE=$(curl -sS -w "\n%{http_code}\n%{time_total}" --max-time 15 "https://dear-2027-theta.vercel.app/api/health")
+          RESPONSE=$(curl -sS -w "\n%{http_code}\n%{time_total}" --max-time 15 "https://gridspark.online/api/health")
           BODY=$(echo "$RESPONSE" | sed -n '1p')
           CODE=$(echo "$RESPONSE" | sed -n '2p')
           TIME=$(echo "$RESPONSE" | sed -n '3p')
@@ -31,7 +31,7 @@ jobs:
 
       - name: Probe homepage HTTP status & security headers
         run: |
-          HEADERS=$(curl -sS -I --max-time 15 "https://dear-2027-theta.vercel.app/")
+          HEADERS=$(curl -sS -I --max-time 15 "https://gridspark.online/")
           echo "$HEADERS" | head -n 20
           echo "$HEADERS" | grep -qi "^strict-transport-security:"
           echo "$HEADERS" | grep -qi "^x-content-type-options: nosniff"
