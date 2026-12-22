@@ -1,5 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { validateGuestRequest } from "@/lib/guest-guard";
+import { getAuthenticatedSession } from "@/lib/profiles";
+import { recordRecipientGiftReplied } from "@/lib/recipient-state";
 import { jsonError, jsonOk, parseJsonBody } from "@/lib/http";
 import { unboxingReplyCreateSchema } from "@/lib/safety/moderation";
 import { notifySpaceOwner } from "@/lib/spaces";
@@ -50,17 +52,36 @@ export async function POST(
       );
     }
 
+    const session = await getAuthenticatedSession();
+    const viewerUserId = session?.user.id ?? null;
+
     const admin = createSupabaseAdminClient();
-    const { data: reply, error: replyErr } = await admin
+    const replyInsert: Record<string, unknown> = {
+      unboxing_link_id: link.id,
+      space_id: guard.space.id,
+      owner_id: guard.space.owner_id,
+      edition: "christmas",
+      sender_alias: parsed.data.sender_alias,
+      reply_message: parsed.data.reply_message,
+    };
+    if (viewerUserId) {
+      replyInsert.recipient_user_id = viewerUserId;
+    }
+
+    const { data: reply, error: replyErr } = await (admin as unknown as {
+      from: (t: string) => {
+        insert: (p: Record<string, unknown>) => {
+          select: (cols: string) => {
+            maybeSingle: () => Promise<{
+              data: { id: string; sender_alias: string; created_at: string } | null;
+              error: { code?: string; message?: string } | null;
+            }>;
+          };
+        };
+      };
+    })
       .from("unboxing_replies")
-      .insert({
-        unboxing_link_id: link.id,
-        space_id: guard.space.id,
-        owner_id: guard.space.owner_id,
-        edition: "christmas",
-        sender_alias: parsed.data.sender_alias,
-        reply_message: parsed.data.reply_message,
-      })
+      .insert(replyInsert)
       .select("id, sender_alias, created_at")
       .maybeSingle();
 
@@ -74,17 +95,14 @@ export async function POST(
       return jsonError("Unable to send your Christmas reply right now.", 400);
     }
 
-    const nowIso = new Date().toISOString();
-    await admin
-      .from("unboxing_links")
-      .update({
-        status: "replied",
-        first_opened_at: link.first_opened_at ?? nowIso,
-        last_opened_at: nowIso,
-        replied_at: nowIso,
-      })
-      .eq("id", link.id)
-      .eq("space_id", guard.space.id);
+    // Update replied status strictly per authenticated recipient (never globally!)
+    if (viewerUserId && viewerUserId !== guard.space.owner_id) {
+      await recordRecipientGiftReplied({
+        spaceId: guard.space.id,
+        giftId: link.id,
+        recipientUserId: viewerUserId,
+      });
+    }
 
     await notifySpaceOwner({
       userId: guard.space.owner_id,

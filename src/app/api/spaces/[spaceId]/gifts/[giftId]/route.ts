@@ -4,6 +4,10 @@ import { jsonError, jsonOk, parseJsonBody } from "@/lib/http";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { containsBlockedContent, sanitizeUserText } from "@/lib/safety/moderation";
 import { getChristmasParticipantContext } from "@/lib/christmas-features";
+import {
+  recordRecipientGiftOpen,
+  recordRecipientGiftReplied,
+} from "@/lib/recipient-state";
 
 const uuidSchema = z.string().uuid();
 
@@ -97,27 +101,31 @@ export async function POST(
     }
 
     if (parsed.data.action === "open") {
-      const nextStatus = gift.status === "replied" ? "replied" : "opened";
-      const { error: updErr } = await admin
-        .from("unboxing_links")
-        .update({
-          status: nextStatus,
-          first_opened_at: gift.first_opened_at ?? nowIso,
-          last_opened_at: nowIso,
-          open_count: (gift.open_count ?? 0) + 1,
-        })
-        .eq("id", gift.id)
-        .eq("space_id", spaceId);
+      // Track opened status strictly per authenticated recipient (never globally!)
+      const isSender =
+        (gift.sender_user_id ?? gift.owner_id) === session.user.id;
+      let nextStatus: "opened" | "replied" =
+        gift.status === "replied" ? "replied" : "opened";
+      let firstOpenedAt = gift.first_opened_at ?? nowIso;
 
-      if (updErr) {
-        return jsonError("Unable to open gift right now.", 400);
+      if (!isSender) {
+        const tracked = await recordRecipientGiftOpen({
+          spaceId,
+          giftId: gift.id,
+          recipientUserId: session.user.id,
+        });
+        if (!tracked.ok) {
+          return jsonError("Unable to open gift right now.", 400);
+        }
+        nextStatus = tracked.status;
+        firstOpenedAt = tracked.firstOpenedAt;
       }
 
       return jsonOk({
         opened: true,
         status: nextStatus,
         gift_message: gift.gift_message,
-        first_opened_at: gift.first_opened_at ?? nowIso,
+        first_opened_at: firstOpenedAt,
         serverNow: nowIso,
       });
     }
@@ -128,7 +136,23 @@ export async function POST(
         ? access.ctx.ownerProfile.display_name
         : (access.ctx.partnerProfile?.display_name ?? "Your friend");
 
-    const { data: replyRow, error: repErr } = await admin
+    const { data: replyRow, error: repErr } = await (admin as unknown as {
+      from: (t: string) => {
+        insert: (p: Record<string, unknown>) => {
+          select: (cols: string) => {
+            maybeSingle: () => Promise<{
+              data: {
+                id: string;
+                sender_alias: string;
+                reply_message: string;
+                created_at: string;
+              } | null;
+              error: { code?: string; message?: string } | null;
+            }>;
+          };
+        };
+      };
+    })
       .from("unboxing_replies")
       .insert({
         unboxing_link_id: gift.id,
@@ -137,6 +161,7 @@ export async function POST(
         edition: "christmas",
         sender_alias: senderDisplayName.slice(0, 32),
         reply_message: parsed.data.reply_message,
+        recipient_user_id: session.user.id,
       })
       .select("id, sender_alias, reply_message, created_at")
       .maybeSingle();
@@ -145,15 +170,13 @@ export async function POST(
       return jsonError("Unable to send reply right now.", 400);
     }
 
-    await admin
-      .from("unboxing_links")
-      .update({
-        status: "replied",
-        replied_at: nowIso,
-        first_opened_at: gift.first_opened_at ?? nowIso,
-      })
-      .eq("id", gift.id)
-      .eq("space_id", spaceId);
+    if ((gift.sender_user_id ?? gift.owner_id) !== session.user.id) {
+      await recordRecipientGiftReplied({
+        spaceId,
+        giftId: gift.id,
+        recipientUserId: session.user.id,
+      });
+    }
 
     return jsonOk({ replied: true, reply: replyRow, status: "replied" }, 201);
   } catch {

@@ -5,6 +5,7 @@ import { generateShareCode } from "@/lib/passcode";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { containsBlockedContent, sanitizeUserText } from "@/lib/safety/moderation";
 import { getChristmasParticipantContext } from "@/lib/christmas-features";
+import { getRecipientGiftStatesMap } from "@/lib/recipient-state";
 import { notifySpaceOwner } from "@/lib/spaces";
 
 const uuidSchema = z.string().uuid();
@@ -109,27 +110,58 @@ export async function GET(
 
     const giftRows = rows ?? [];
     const ids = giftRows.map((g) => g.id);
+    const isSpaceOwner = access.ctx.role === "owner";
     const repliesByGift = new Map<
       string,
       Array<{ id: string; sender_alias: string; reply_message: string; created_at: string }>
     >();
 
-    if (ids.length > 0) {
-      const { data: replyRows } = await admin
-        .from("unboxing_replies")
-        .select("id, unboxing_link_id, sender_alias, reply_message, created_at")
-        .in("unboxing_link_id", ids)
-        .order("created_at", { ascending: true });
-      for (const r of replyRows ?? []) {
-        const list = repliesByGift.get(r.unboxing_link_id) ?? [];
-        list.push({
-          id: r.id,
-          sender_alias: r.sender_alias,
-          reply_message: r.reply_message,
-          created_at: r.created_at,
-        });
-        repliesByGift.set(r.unboxing_link_id, list);
+    const [replyRes, giftStateMap] = await Promise.all([
+      ids.length > 0
+        ? (admin as unknown as {
+            from: (t: string) => {
+              select: (cols: string) => {
+                in: (c: string, vals: string[]) => {
+                  order: (col: string, opts: { ascending: boolean }) => Promise<{
+                    data: Array<{
+                      id: string;
+                      unboxing_link_id: string;
+                      sender_alias: string;
+                      reply_message: string;
+                      recipient_user_id: string | null;
+                      created_at: string;
+                    }> | null;
+                    error: { code?: string; message?: string } | null;
+                  }>;
+                };
+              };
+            };
+          })
+            .from("unboxing_replies")
+            .select(
+              "id, unboxing_link_id, sender_alias, reply_message, recipient_user_id, created_at"
+            )
+            .in("unboxing_link_id", ids)
+            .order("created_at", { ascending: true })
+        : Promise.resolve({ data: [], error: null }),
+      isSpaceOwner
+        ? Promise.resolve(new Map())
+        : getRecipientGiftStatesMap(spaceId, session.user.id),
+    ]);
+
+    for (const r of replyRes.data ?? []) {
+      // Owner sees all replies; non-owner recipients see ONLY their own replies!
+      if (!isSpaceOwner && r.recipient_user_id !== session.user.id) {
+        continue;
       }
+      const list = repliesByGift.get(r.unboxing_link_id) ?? [];
+      list.push({
+        id: r.id,
+        sender_alias: r.sender_alias,
+        reply_message: r.reply_message,
+        created_at: r.created_at,
+      });
+      repliesByGift.set(r.unboxing_link_id, list);
     }
 
     const nowMs = Date.now();
@@ -139,9 +171,20 @@ export async function GET(
       const effectiveSenderId = g.sender_user_id ?? g.owner_id;
       const isSender = effectiveSenderId === session.user.id;
       const isUnlockedByTime = !g.unlock_at || Date.parse(g.unlock_at) <= nowMs;
-      const isRevealed = g.status === "opened" || g.status === "replied";
+      const recipientState = !isSender ? giftStateMap.get(g.id) : undefined;
+      const statusForViewer = isSender
+        ? g.status
+        : (recipientState?.status ?? "not_opened");
+      const firstOpenedForViewer = isSender
+        ? g.first_opened_at
+        : (recipientState?.first_opened_at ?? null);
+      const repliedAtForViewer = isSender
+        ? g.replied_at
+        : (recipientState?.replied_at ?? null);
+      const isRevealed =
+        statusForViewer === "opened" || statusForViewer === "replied";
 
-      // Server-side enforcement: recipients NEVER receive gift_message while locked!
+      // Server-side enforcement: recipients NEVER receive gift_message while locked or unopened for THEM!
       const canReadMessage = isSender || (isUnlockedByTime && isRevealed);
 
       return {
@@ -149,11 +192,11 @@ export async function GET(
         recipient_label: g.recipient_label,
         gift_message: canReadMessage ? g.gift_message : null,
         unlock_at: g.unlock_at,
-        status: g.status,
+        status: statusForViewer,
         is_sender: isSender,
         is_unlocked: isUnlockedByTime,
-        first_opened_at: g.first_opened_at,
-        replied_at: g.replied_at,
+        first_opened_at: firstOpenedForViewer,
+        replied_at: repliedAtForViewer,
         created_at: g.created_at,
         replies: repliesByGift.get(g.id) ?? [],
       };

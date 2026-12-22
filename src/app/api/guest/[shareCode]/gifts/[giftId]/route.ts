@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { validateGuestRequest } from "@/lib/guest-guard";
+import { getAuthenticatedSession } from "@/lib/profiles";
+import {
+  recordRecipientGiftOpen,
+  recordRecipientGiftReplied,
+} from "@/lib/recipient-state";
 import { jsonError, jsonOk, parseJsonBody } from "@/lib/http";
 import { containsBlockedContent, sanitizeUserText } from "@/lib/safety/moderation";
 import { notifySpaceOwner } from "@/lib/spaces";
@@ -108,23 +113,26 @@ export async function POST(
       );
     }
 
+    const session = await getAuthenticatedSession();
+    const viewerUserId = session?.user.id ?? null;
+
     if (parsed.data.action === "open") {
-      const nextStatus = gift.status === "replied" ? "replied" : "opened";
-      const isFirstOpen = !gift.first_opened_at;
+      // Track opened status strictly per authenticated recipient (never globally!)
+      let nextStatus: "opened" | "replied" = "opened";
+      let firstOpenedAt = nowIso;
+      let isFirstOpen = false;
 
-      const { error: updErr } = await admin
-        .from("unboxing_links")
-        .update({
-          status: nextStatus,
-          first_opened_at: gift.first_opened_at ?? nowIso,
-          last_opened_at: nowIso,
-          open_count: (gift.open_count ?? 0) + 1,
-        })
-        .eq("id", gift.id)
-        .eq("space_id", guard.space.id);
-
-      if (updErr) {
-        return jsonError("Unable to open gift right now.", 400);
+      if (viewerUserId && viewerUserId !== gift.owner_id) {
+        const tracked = await recordRecipientGiftOpen({
+          spaceId: guard.space.id,
+          giftId: gift.id,
+          recipientUserId: viewerUserId,
+        });
+        if (tracked.ok) {
+          nextStatus = tracked.status;
+          firstOpenedAt = tracked.firstOpenedAt;
+          isFirstOpen = tracked.isFirstOpen;
+        }
       }
 
       if (isFirstOpen) {
@@ -141,7 +149,7 @@ export async function POST(
         opened: true,
         status: nextStatus,
         gift_message: gift.gift_message,
-        first_opened_at: gift.first_opened_at ?? nowIso,
+        first_opened_at: firstOpenedAt,
         serverNow: nowIso,
       });
     }
@@ -152,16 +160,37 @@ export async function POST(
         ? parsed.data.sender_alias
         : "Your Friend";
 
-    const { data: replyRow, error: repErr } = await admin
+    const replyInsert: Record<string, unknown> = {
+      unboxing_link_id: gift.id,
+      space_id: guard.space.id,
+      owner_id: gift.owner_id,
+      edition: "christmas",
+      sender_alias: alias,
+      reply_message: parsed.data.reply_message,
+    };
+    if (viewerUserId) {
+      replyInsert.recipient_user_id = viewerUserId;
+    }
+
+    const { data: replyRow, error: repErr } = await (admin as unknown as {
+      from: (t: string) => {
+        insert: (p: Record<string, unknown>) => {
+          select: (cols: string) => {
+            maybeSingle: () => Promise<{
+              data: {
+                id: string;
+                sender_alias: string;
+                reply_message: string;
+                created_at: string;
+              } | null;
+              error: { code?: string; message?: string } | null;
+            }>;
+          };
+        };
+      };
+    })
       .from("unboxing_replies")
-      .insert({
-        unboxing_link_id: gift.id,
-        space_id: guard.space.id,
-        owner_id: gift.owner_id,
-        edition: "christmas",
-        sender_alias: alias,
-        reply_message: parsed.data.reply_message,
-      })
+      .insert(replyInsert)
       .select("id, sender_alias, reply_message, created_at")
       .maybeSingle();
 
@@ -169,15 +198,14 @@ export async function POST(
       return jsonError("Unable to send reply right now.", 400);
     }
 
-    await admin
-      .from("unboxing_links")
-      .update({
-        status: "replied",
-        replied_at: nowIso,
-        first_opened_at: gift.first_opened_at ?? nowIso,
-      })
-      .eq("id", gift.id)
-      .eq("space_id", guard.space.id);
+    // Update replied status strictly per authenticated recipient (never globally!)
+    if (viewerUserId && viewerUserId !== gift.owner_id) {
+      await recordRecipientGiftReplied({
+        spaceId: guard.space.id,
+        giftId: gift.id,
+        recipientUserId: viewerUserId,
+      });
+    }
 
     await notifySpaceOwner({
       userId: gift.owner_id,

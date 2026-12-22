@@ -14,6 +14,11 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isAutomatedPreviewOrBot } from "@/lib/crawler";
 import { generateShareCode } from "@/lib/passcode";
 import { notifySpaceOwner } from "@/lib/spaces";
+import {
+  getRecipientGiftStatesMap,
+  getRecipientUnsaidStatesMap,
+  recordRecipientGiftOpen,
+} from "@/lib/recipient-state";
 
 export interface ParticipantProfileBrief {
   id: string;
@@ -539,33 +544,29 @@ export async function recordGenuineUnboxingOpen(input: {
     return { recorded: false, reason: "link_not_found" };
   }
 
-  const admin = createSupabaseAdminClient();
-  const nowIso = new Date().toISOString();
-  const isFirstOpen = link.first_opened_at === null;
-  const nextStatus = link.status === "replied" ? "replied" : "opened";
-
-  const { error } = await admin
-    .from("unboxing_links")
-    .update({
-      status: nextStatus,
-      first_opened_at: link.first_opened_at ?? nowIso,
-      last_opened_at: nowIso,
-      open_count: link.open_count + 1,
-    })
-    .eq("id", link.id)
-    .eq("space_id", input.spaceId);
-
-  if (error) {
-    return { recorded: false, reason: "update_failed" };
+  // Record per-recipient state ONLY when we have an authenticated non-owner recipient.
+  // NEVER mutate global unboxing_links.status / first_opened_at across recipients.
+  if (!input.viewerUserId) {
+    return { recorded: false, reason: "unauthenticated_ephemeral" };
   }
 
-  if (isFirstOpen) {
+  const tracked = await recordRecipientGiftOpen({
+    spaceId: input.spaceId,
+    giftId: link.id,
+    recipientUserId: input.viewerUserId,
+  });
+
+  if (!tracked.ok) {
+    return { recorded: false, reason: tracked.migrationMissing ? "migration_0013_pending" : "update_failed" };
+  }
+
+  if (tracked.isFirstOpen) {
     await notifySpaceOwner({
       userId: input.ownerId,
       edition: "christmas",
       featureKey: "christmas_unboxing",
       title: "Christmas Unboxing link opened!",
-      body: `Your "${link.recipient_label}" link was opened for the first time.`,
+      body: `Your "${link.recipient_label}" link was opened by a recipient for the first time.`,
     });
   }
 
@@ -616,13 +617,21 @@ export interface PublicChristmasExperience {
  */
 export async function getPublicChristmasExperience(
   spaceId: string,
-  ownerId?: string
+  ownerId?: string,
+  viewerUserId: string | null = null
 ): Promise<PublicChristmasExperience> {
   const admin = createSupabaseAdminClient();
-  const [entriesRes, virtualTreeRes, awardsRes, giftsRes] = await Promise.all([
+  const [
+    entriesRes,
+    virtualTreeRes,
+    awardsRes,
+    giftsRes,
+    unsaidStateMap,
+    giftStateMap,
+  ] = await Promise.all([
     admin
       .from("christmas_entries")
-      .select("id, message, payload, is_opened, created_at")
+      .select("id, message, payload, created_at")
       .eq("space_id", spaceId)
       .eq("feature_key", "unsaid_chapter")
       .eq("is_hidden", false)
@@ -657,8 +666,12 @@ export async function getPublicChristmasExperience(
       )
       .eq("space_id", spaceId)
       .order("created_at", { ascending: false }),
+    getRecipientUnsaidStatesMap(spaceId, viewerUserId),
+    getRecipientGiftStatesMap(spaceId, viewerUserId),
   ]);
 
+  // Every recipient gets their OWN independent opened/unopened state.
+  // Never fall back to global christmas_entries.is_opened for recipients!
   const unsaidNotes: PublicChristmasUnsaidNote[] = (entriesRes.data ?? []).map(
     (entry) => {
       const payload = entry.payload as Record<string, unknown> | null;
@@ -666,13 +679,14 @@ export async function getPublicChristmasExperience(
         typeof payload?.tag === "string" && payload.tag.trim().length > 0
           ? payload.tag.trim()
           : null;
+      const isOpenedForViewer = Boolean(unsaidStateMap.get(entry.id)?.is_opened);
       return {
         id: entry.id,
         tag,
         created_at: entry.created_at,
-        is_opened: Boolean(entry.is_opened),
-        // Mask message until opened so sealed notes remain genuinely sealed
-        message: entry.is_opened ? entry.message : null,
+        is_opened: isOpenedForViewer,
+        // Mask message until THIS recipient opens it so new recipients always start sealed
+        message: isOpenedForViewer ? entry.message : null,
       };
     }
   );
@@ -694,40 +708,67 @@ export async function getPublicChristmasExperience(
 
   const giftIds = rawGifts.map((g) => g.id);
   const repliesByGift = new Map<string, PublicChristmasGiftReply[]>();
-  if (giftIds.length > 0) {
-    const { data: replyRows } = await admin
+  if (giftIds.length > 0 && viewerUserId) {
+    const replyRes = await (admin as unknown as {
+      from: (t: string) => {
+        select: (cols: string) => {
+          in: (c: string, vals: string[]) => {
+            eq: (c2: string, v2: string) => {
+              order: (col: string, opts: { ascending: boolean }) => Promise<{
+                data: Array<{
+                  id: string;
+                  unboxing_link_id: string;
+                  sender_alias: string;
+                  reply_message: string;
+                  created_at: string;
+                }> | null;
+                error: { code?: string; message?: string } | null;
+              }>;
+            };
+          };
+        };
+      };
+    })
       .from("unboxing_replies")
       .select("id, unboxing_link_id, sender_alias, reply_message, created_at")
       .in("unboxing_link_id", giftIds)
+      .eq("recipient_user_id", viewerUserId)
       .order("created_at", { ascending: true });
-    for (const r of replyRows ?? []) {
-      const list = repliesByGift.get(r.unboxing_link_id) ?? [];
-      list.push({
-        id: r.id,
-        sender_alias: r.sender_alias,
-        reply_message: r.reply_message,
-        created_at: r.created_at,
-      });
-      repliesByGift.set(r.unboxing_link_id, list);
+
+    if (!replyRes.error) {
+      for (const r of replyRes.data ?? []) {
+        const list = repliesByGift.get(r.unboxing_link_id) ?? [];
+        list.push({
+          id: r.id,
+          sender_alias: r.sender_alias,
+          reply_message: r.reply_message,
+          created_at: r.created_at,
+        });
+        repliesByGift.set(r.unboxing_link_id, list);
+      }
     }
   }
 
   const nowMs = Date.now();
   const serverNow = new Date(nowMs).toISOString();
 
+  // Never read global unboxing_links.status / first_opened_at / replied_at for recipients!
   const gifts: PublicChristmasGift[] = rawGifts.map((g) => {
+    const recipientState = giftStateMap.get(g.id);
+    const statusForViewer = recipientState?.status ?? "not_opened";
     const isUnlockedByTime = !g.unlock_at || Date.parse(g.unlock_at) <= nowMs;
-    const isRevealed = g.status === "opened" || g.status === "replied";
+    const isRevealedForViewer =
+      statusForViewer === "opened" || statusForViewer === "replied";
     return {
       id: g.id,
       recipient_label: g.recipient_label,
-      // Strict server-side masking: NEVER send gift_message while locked or unrevealed
-      gift_message: isUnlockedByTime && isRevealed ? g.gift_message : null,
+      // Strict server-side masking: NEVER send gift_message while locked or unrevealed for THIS recipient
+      gift_message: isUnlockedByTime && isRevealedForViewer ? g.gift_message : null,
       unlock_at: g.unlock_at,
-      status: g.status,
+      status: statusForViewer,
       is_unlocked: isUnlockedByTime,
-      first_opened_at: g.first_opened_at,
-      replied_at: g.replied_at,
+      first_opened_at: recipientState?.first_opened_at ?? null,
+      replied_at: recipientState?.replied_at ?? null,
       created_at: g.created_at,
       replies: repliesByGift.get(g.id) ?? [],
     };

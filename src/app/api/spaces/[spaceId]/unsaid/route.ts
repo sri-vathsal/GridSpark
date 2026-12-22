@@ -4,6 +4,7 @@ import { jsonError, jsonOk, parseJsonBody } from "@/lib/http";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { containsBlockedContent, sanitizeUserText } from "@/lib/safety/moderation";
 import { getChristmasParticipantContext } from "@/lib/christmas-features";
+import { getRecipientUnsaidStatesMap } from "@/lib/recipient-state";
 import { notifySpaceOwner } from "@/lib/spaces";
 
 const uuidSchema = z.string().uuid();
@@ -60,7 +61,23 @@ export async function GET(
       return jsonError("Unable to load Unsaid Chapter messages.", 500);
     }
 
-    return jsonOk({ entries: data ?? [] });
+    const rows = data ?? [];
+    if (access.ctx.role !== "owner") {
+      const stateMap = await getRecipientUnsaidStatesMap(
+        access.ctx.space.id,
+        session.user.id
+      );
+      const scoped = rows.map((entry) => ({
+        ...entry,
+        is_opened:
+          entry.sender_user_id === session.user.id
+            ? Boolean(entry.is_opened)
+            : Boolean(stateMap.get(entry.id)?.is_opened),
+      }));
+      return jsonOk({ entries: scoped });
+    }
+
+    return jsonOk({ entries: rows });
   } catch {
     return jsonError("Unable to load Unsaid Chapter messages right now.", 503);
   }

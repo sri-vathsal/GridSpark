@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { validateGuestRequest } from "@/lib/guest-guard";
+import { getAuthenticatedSession } from "@/lib/profiles";
+import { recordRecipientUnsaidOpen } from "@/lib/recipient-state";
 import { jsonError, jsonOk } from "@/lib/http";
 import { isAutomatedPreviewOrBot } from "@/lib/crawler";
 
@@ -35,7 +37,7 @@ export async function POST(
     const admin = createSupabaseAdminClient();
     const { data: entry, error } = await admin
       .from("christmas_entries")
-      .select("id, space_id, message, is_opened, is_hidden, feature_key")
+      .select("id, space_id, message, is_hidden, feature_key")
       .eq("id", entryId)
       .eq("space_id", guard.space.id)
       .eq("feature_key", "unsaid_chapter")
@@ -46,12 +48,19 @@ export async function POST(
       return jsonError("Note not found.", 404);
     }
 
-    if (!entry.is_opened && !isAutomatedPreviewOrBot(request.headers)) {
-      await admin
-        .from("christmas_entries")
-        .update({ is_opened: true })
-        .eq("id", entry.id)
-        .eq("space_id", guard.space.id);
+    // Track opened status strictly per authenticated recipient (never globally!)
+    const session = await getAuthenticatedSession();
+    const viewerUserId = session?.user.id ?? null;
+    if (
+      viewerUserId &&
+      viewerUserId !== guard.space.owner_id &&
+      !isAutomatedPreviewOrBot(request.headers)
+    ) {
+      await recordRecipientUnsaidOpen({
+        spaceId: guard.space.id,
+        entryId: entry.id,
+        recipientUserId: viewerUserId,
+      });
     }
 
     return jsonOk({

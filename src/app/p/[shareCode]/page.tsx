@@ -108,11 +108,15 @@ export default async function GuestSharePage({
     );
   }
 
-  // If an authenticated participant opens their shared Christmas link directly
-  // (without a legacy ?gift= token), route straight into their live interactive workspace.
-  if (snapshot.space.edition === "christmas" && !giftToken) {
+  // Resolve current authenticated user once (never trust client-supplied user IDs).
+  // Authenticated participants of this exact Christmas space go to their live workspace
+  // (without a legacy ?gift= token); all other authenticated Gmail recipients stay on
+  // /p/[shareCode] with their own strictly isolated per-recipient opened/unopened state.
+  let viewerUserId: string | null = null;
+  if (snapshot.space.edition === "christmas") {
     const session = await getAuthenticatedSession();
-    if (session) {
+    viewerUserId = session?.user.id ?? null;
+    if (session && !giftToken) {
       const access = await getChristmasParticipantContext(
         session.user.id,
         snapshot.space.id
@@ -129,7 +133,8 @@ export default async function GuestSharePage({
     snapshot.space.edition === "christmas"
       ? await getPublicChristmasExperience(
           snapshot.space.id,
-          snapshot.space.owner_id
+          snapshot.space.owner_id,
+          viewerUserId
         )
       : null;
 

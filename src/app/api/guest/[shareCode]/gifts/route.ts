@@ -1,4 +1,5 @@
 import { validateGuestRequest } from "@/lib/guest-guard";
+import { getAuthenticatedSession } from "@/lib/profiles";
 import { jsonError, jsonOk } from "@/lib/http";
 import { getPublicChristmasExperience } from "@/lib/christmas-features";
 
@@ -20,9 +21,13 @@ export async function GET(
     });
     if (!guard.ok) return guard.response;
 
+    const session = await getAuthenticatedSession();
+    const viewerUserId = session?.user.id ?? null;
+
     const exp = await getPublicChristmasExperience(
       guard.space.id,
-      guard.space.owner_id
+      guard.space.owner_id,
+      viewerUserId
     );
 
     return jsonOk({

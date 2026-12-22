@@ -4,6 +4,7 @@ import { jsonError, jsonOk, parseJsonBody } from "@/lib/http";
 import { christmasEntryOwnerUpdateSchema } from "@/lib/safety/moderation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getChristmasParticipantContext } from "@/lib/christmas-features";
+import { recordRecipientUnsaidOpen } from "@/lib/recipient-state";
 
 const uuidSchema = z.string().uuid();
 
@@ -71,6 +72,29 @@ export async function PATCH(
 
   if (!safePatch || Object.keys(safePatch).length === 0) {
     return jsonError("You can only edit your own messages.", 403);
+  }
+
+  // When a non-author marks a note as opened, record it STRICTLY for THIS recipient
+  // (never mutate the global christmas_entries.is_opened flag for other accounts!).
+  if (!isAuthor && keys.length === 1 && parsed.data.is_opened === true) {
+    await recordRecipientUnsaidOpen({
+      spaceId: existing.space_id,
+      entryId,
+      recipientUserId: session.user.id,
+    });
+    const { data: fullEntry } = await admin
+      .from("christmas_entries")
+      .select(
+        "id, space_id, owner_id, edition, feature_key, sender_user_id, sender_alias, is_anonymous, message, payload, owner_guess, is_hidden, created_at"
+      )
+      .eq("id", entryId)
+      .eq("space_id", existing.space_id)
+      .maybeSingle();
+
+    if (!fullEntry) {
+      return jsonError("Christmas entry not found.", 404);
+    }
+    return jsonOk({ entry: { ...fullEntry, is_opened: true } });
   }
 
   const { data: entry, error } = await admin

@@ -1182,7 +1182,8 @@ describe("Midnight Premiere image magic-byte & extension validation", () => {
       "utf8"
     );
     assert.ok(unsaidRouteSrc.includes("getChristmasParticipantContext"));
-    assert.ok(!unsaidRouteSrc.includes('if (access.ctx.role !== "owner")'));
+    const postSection = unsaidRouteSrc.slice(unsaidRouteSrc.indexOf("export async function POST"));
+    assert.ok(!postSection.includes('if (access.ctx.role !== "owner")'));
 
     const entryRouteSrc = fs.readFileSync(
       path.join(process.cwd(), "src", "app", "api", "christmas-entries", "[entryId]", "route.ts"),
