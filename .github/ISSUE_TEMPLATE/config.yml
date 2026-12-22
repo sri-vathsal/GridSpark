@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GridSpark Website
+    url: https://gridspark.online
+    about: Visit the live production site.
+  - name: Security Disclosure
+    url: https://github.com/sri-vathsal/GridSpark/security/policy
+    about: Report security vulnerabilities privately per SECURITY.md.
