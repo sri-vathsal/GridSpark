@@ -12,7 +12,35 @@ import {
   X,
 } from "lucide-react";
 import { safeApiRequest } from "@/lib/client-api";
+import type {
+  DiscoveredVisitorStatus,
+  DiscoveredVisitorSummary,
+} from "@/lib/visitors";
 import type { FriendSummary, Profile } from "@/types/domain";
+
+function formatDisplayDate(iso: string): string {
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return "Recently";
+  return new Date(ts).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+}
+
+function getVisitorStatusBadgeClass(status: DiscoveredVisitorStatus): string {
+  switch (status) {
+    case "Friend":
+      return "border-emerald-400/40 bg-emerald-500/15 text-emerald-200";
+    case "Workspace Created":
+      return "border-[#e6bc73]/45 bg-[#e6bc73]/15 text-[#fde8bd]";
+    case "Joined GridSpark":
+      return "border-sky-400/40 bg-sky-500/15 text-sky-200";
+    default:
+      return "border-violet-300/35 bg-violet-500/15 text-violet-200";
+  }
+}
 
 function formatRelativeDate(iso: string): string {
   const ts = Date.parse(iso);
@@ -57,14 +85,21 @@ function FriendAvatar({
 
 export function FriendsHubClient({
   initialFriends,
+  initialVisitors = [],
   migrationPending,
 }: {
   profile: Profile;
   initialInviteCode: string | null;
   initialFriends: FriendSummary[];
+  initialVisitors?: DiscoveredVisitorSummary[];
   migrationPending: boolean;
 }) {
   const [friends, setFriends] = useState<FriendSummary[]>(initialFriends);
+  const [visitors, setVisitors] =
+    useState<DiscoveredVisitorSummary[]>(initialVisitors);
+  const [removingVisitorId, setRemovingVisitorId] = useState<string | null>(
+    null
+  );
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"recent" | "name" | "newest">("recent");
 
@@ -92,6 +127,45 @@ export function FriendsHubClient({
       return Date.parse(b.lastActivityAt) - Date.parse(a.lastActivityAt);
     });
   }, [friends, search, sortBy]);
+
+  const filteredVisitors = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = visitors.filter((v) => {
+      if (!q) return true;
+      return (
+        v.profile.display_name.toLowerCase().includes(q) ||
+        v.profile.username.toLowerCase().includes(q) ||
+        v.status.toLowerCase().includes(q)
+      );
+    });
+    return [...list].sort((a, b) => {
+      if (sortBy === "name") {
+        return a.profile.display_name.localeCompare(b.profile.display_name);
+      }
+      if (sortBy === "newest") {
+        return Date.parse(b.firstVisitedAt) - Date.parse(a.firstVisitedAt);
+      }
+      return Date.parse(b.lastVisitedAt) - Date.parse(a.lastVisitedAt);
+    });
+  }, [visitors, search, sortBy]);
+
+  const handleRemoveVisitor = async (visitorRecordId: string) => {
+    if (removingVisitorId) return;
+    setRemovingVisitorId(visitorRecordId);
+    try {
+      const res = await safeApiRequest<{ removed?: boolean }>(
+        `/api/visitors/${encodeURIComponent(visitorRecordId)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok && res.data?.removed) {
+        setVisitors((prev) =>
+          prev.filter((v) => v.visitorRecordId !== visitorRecordId)
+        );
+      }
+    } finally {
+      setRemovingVisitorId(null);
+    }
+  };
 
   const handleConfirmRemove = async () => {
     if (!removeTarget || removingRef.current) return;
@@ -286,6 +360,163 @@ export function FriendsHubClient({
                       }}
                       aria-label={`Remove ${item.friend.display_name}`}
                       className="rounded-full border border-rose-400/30 bg-rose-500/10 p-2 text-rose-200 hover:bg-rose-500/20"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Automatic Link Visitors Discovery */}
+        <section
+          aria-labelledby="link-visitors-heading"
+          className="space-y-4 border-t border-white/10 pt-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2
+                id="link-visitors-heading"
+                className="font-display text-2xl italic text-white"
+              >
+                Shared Link Visitors ({visitors.length})
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-300">
+                People who opened your shared workspace or invite link and
+                signed in to GridSpark.
+              </p>
+            </div>
+          </div>
+
+          {filteredVisitors.length === 0 ? (
+            <div className="rounded-3xl border border-white/10 bg-black/25 p-8 text-center space-y-2">
+              <Sparkles
+                className="mx-auto h-6 w-6 text-slate-400"
+                aria-hidden="true"
+              />
+              <p className="text-sm font-medium text-white">
+                {visitors.length === 0
+                  ? "No signed-in link visitors yet"
+                  : "No visitors match your search"}
+              </p>
+              <p className="text-xs text-slate-300">
+                {visitors.length === 0
+                  ? "When friends open your shared workspace link and sign in with Google, they will appear here automatically."
+                  : "Try a different name, username, or status."}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredVisitors.map((visitor) => (
+                <article
+                  key={visitor.visitorRecordId}
+                  data-testid="discovered-visitor-card"
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-[#0e1330]/75 p-5 shadow-lg transition hover:border-[#e6bc73]/45"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <FriendAvatar
+                        name={visitor.profile.display_name}
+                        avatarUrl={visitor.profile.avatar_url}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-semibold text-white">
+                          {visitor.profile.display_name}
+                        </h3>
+                        <p className="truncate text-xs text-slate-300">
+                          @{visitor.profile.username}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${getVisitorStatusBadgeClass(visitor.status)}`}
+                      >
+                        {visitor.status}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-[11px] text-slate-300">
+                      <div>
+                        <span className="block text-[10px] uppercase tracking-wider text-slate-400">
+                          First Visit
+                        </span>
+                        <span className="font-medium text-slate-100">
+                          {formatDisplayDate(visitor.firstVisitedAt)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] uppercase tracking-wider text-slate-400">
+                          Last Visit
+                        </span>
+                        <span className="font-medium text-slate-100">
+                          {formatDisplayDate(visitor.lastVisitedAt)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      {visitor.christmasShareCode ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#e6bc73]/35 bg-[#440916]/60 px-2.5 py-0.5 text-[#fde8bd]">
+                          <TreePine className="h-3 w-3" aria-hidden="true" />
+                          <span>Christmas 2026</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-slate-400">
+                          No Christmas space yet
+                        </span>
+                      )}
+                      {visitor.newYearShareCode ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-violet-300/35 bg-violet-950/60 px-2.5 py-0.5 text-violet-100">
+                          <Sparkles className="h-3 w-3" aria-hidden="true" />
+                          <span>New Year 2027</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-slate-400">
+                          No New Year space yet
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+                    {visitor.christmasShareCode ? (
+                      <Link
+                        href={`/p/${encodeURIComponent(visitor.christmasShareCode)}`}
+                        className="christmas-gold-cta inline-flex flex-1 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold"
+                      >
+                        <TreePine className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Open Christmas</span>
+                      </Link>
+                    ) : null}
+                    {visitor.newYearShareCode ? (
+                      <Link
+                        href={`/p/${encodeURIComponent(visitor.newYearShareCode)}`}
+                        className="newyear-hero-cta inline-flex flex-1 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-white"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Open New Year</span>
+                      </Link>
+                    ) : null}
+                    {!visitor.christmasShareCode &&
+                    !visitor.newYearShareCode &&
+                    visitor.friendshipId ? (
+                      <Link
+                        href={`/friends/${encodeURIComponent(visitor.friendshipId)}`}
+                        className="newyear-hero-cta inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white"
+                      >
+                        <span>Open Friendship</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={removingVisitorId === visitor.visitorRecordId}
+                      onClick={() =>
+                        void handleRemoveVisitor(visitor.visitorRecordId)
+                      }
+                      aria-label={`Remove visitor ${visitor.profile.display_name}`}
+                      className="ml-auto rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-rose-500/20 hover:text-rose-200 disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>

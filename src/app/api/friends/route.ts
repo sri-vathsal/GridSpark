@@ -1,6 +1,7 @@
 import { getAuthenticatedSession } from "@/lib/profiles";
 import { jsonError, jsonOk } from "@/lib/http";
 import { listFriendshipsForUser } from "@/lib/friendships";
+import { listDiscoveredVisitorsForOwner } from "@/lib/visitors";
 
 export async function GET() {
   try {
@@ -9,12 +10,14 @@ export async function GET() {
       return jsonError("Authentication required.", 401);
     }
 
-    const { friends, migrationMissing } = await listFriendshipsForUser(
-      session.user.id
-    );
+    const [{ friends, migrationMissing }, visitorsRes] = await Promise.all([
+      listFriendshipsForUser(session.user.id),
+      listDiscoveredVisitorsForOwner(session.user.id),
+    ]);
 
     return jsonOk({
       friends,
+      visitors: visitorsRes.visitors,
       migrationPending: migrationMissing,
     });
   } catch {

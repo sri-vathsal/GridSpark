@@ -44,6 +44,7 @@ import { safeApiRequest } from "@/lib/client-api";
 import { retryDynamicImport } from "@/lib/lazy-import";
 import { ChunkErrorBoundary } from "@/components/common/ChunkErrorBoundary";
 import { TryYoursCta } from "@/components/share/TryYoursCta";
+import { VisitorTracker } from "@/components/share/VisitorTracker";
 
 const MidnightPremiereCinema = dynamic(
   () =>
@@ -670,6 +671,7 @@ export function GuestShareClient({
         isChristmas ? "bg-[#22050b] lg:min-h-[calc(100vh-78px)]" : "bg-[#07091b] px-3 py-8 sm:px-0 sm:py-10"
       }`}
     >
+      <VisitorTracker sourceType="share_link" sourceCode={space.share_code} />
       {isChristmas ? (
         <div
           aria-hidden="true"

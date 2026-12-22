@@ -66,9 +66,26 @@ function deriveDisplayName(user: User): string {
   return "GridSpark Member";
 }
 
+function deriveAvatarUrl(user: User): string | null {
+  const candidates = [
+    user.user_metadata?.avatar_url,
+    user.user_metadata?.picture,
+  ];
+  for (const val of candidates) {
+    if (typeof val === "string") {
+      const trimmed = val.trim();
+      if (trimmed.startsWith("https://") && trimmed.length <= 300) {
+        return trimmed;
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * Loads the authenticated user's profile row and idempotently bootstraps one
  * (with `is_premium` locked to `false` / omitted) if an older auth account lacks a row.
+ * Also syncs an HTTPS Google/provider avatar URL if the profile has none yet.
  */
 export async function ensureAuthenticatedProfile(
   supabase: ServerSupabaseClient,
@@ -81,7 +98,18 @@ export async function ensureAuthenticatedProfile(
     .eq("id", user.id)
     .maybeSingle();
 
+  const providerAvatar = deriveAvatarUrl(user);
+
   if (existing) {
+    if (!existing.avatar_url && providerAvatar) {
+      const { data: updated } = await supabase
+        .from("profiles")
+        .update({ avatar_url: providerAvatar })
+        .eq("id", user.id)
+        .select(PROFILE_SELECT_COLUMNS)
+        .maybeSingle();
+      if (updated) return updated;
+    }
     return existing;
   }
   if (selectErr && selectErr.code !== "PGRST116") {
@@ -99,6 +127,7 @@ export async function ensureAuthenticatedProfile(
         id: user.id,
         username,
         display_name: displayName,
+        avatar_url: providerAvatar,
         preferred_edition: preferredEdition,
       })
       .select(PROFILE_SELECT_COLUMNS)

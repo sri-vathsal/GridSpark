@@ -6,8 +6,13 @@ import type { Database } from "@/types/database";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { sanitizeInternalRedirect } from "@/lib/http";
 import { ensureAuthenticatedProfile } from "@/lib/profiles";
-import { seasonalEditionSchema } from "@/lib/safety/moderation";
+import { seasonalEditionSchema, shareCodeSchema } from "@/lib/safety/moderation";
 import { normalizeOAuthCallbackError } from "@/lib/auth-helpers";
+import {
+  ANON_VISIT_COOKIE_NAME,
+  convertAnonymousVisitsForUser,
+  recordLinkVisit,
+} from "@/lib/visitors";
 
 function buildErrorRedirectUrl(
   origin: string,
@@ -104,6 +109,26 @@ export async function GET(request: Request) {
     );
     if (!profile) {
       console.warn("[auth/callback] Profile bootstrap returned null; proceeding to dashboard loader.");
+    }
+
+    // Automatically associate any prior anonymous shared/invite link visits with this account
+    const rawAnonToken = cookieStore.get(ANON_VISIT_COOKIE_NAME)?.value ?? null;
+    await convertAnonymousVisitsForUser(rawAnonToken, data.user.id);
+
+    // Also record direct Try-Yours origin shareCode if carried in `next`
+    try {
+      const nextUrl = new URL(safeNext, "https://gridspark.local");
+      const fromCode = nextUrl.searchParams.get("from");
+      const parsedFrom = shareCodeSchema.safeParse(fromCode ?? "");
+      if (parsedFrom.success) {
+        await recordLinkVisit({
+          sourceType: "share_link",
+          sourceCode: parsedFrom.data,
+          viewerUserId: data.user.id,
+        });
+      }
+    } catch {
+      // Non-blocking
     }
 
     const response = NextResponse.redirect(`${origin}${safeNext}`);

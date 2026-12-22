@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Sparkles, TreePine, UserPlus } from "lucide-react";
 import { safeApiRequest } from "@/lib/client-api";
+import { VisitorTracker } from "@/components/share/VisitorTracker";
 import type { FriendParticipantProfile } from "@/types/domain";
 
 export function InviteAcceptClient({
@@ -85,6 +86,9 @@ export function InviteAcceptClient({
 
   return (
     <section className="mx-auto flex min-h-[calc(100vh-80px)] max-w-lg items-center px-4 py-12">
+      {!isSelf ? (
+        <VisitorTracker sourceType="invite_link" sourceCode={inviteCode} />
+      ) : null}
       <div className="w-full rounded-3xl border border-[#e6bc73]/40 bg-[#0e1330]/90 p-8 text-center shadow-2xl space-y-5">
         {inviter.avatar_url && inviter.avatar_url.startsWith("https://") ? (
           // eslint-disable-next-line @next/next/no-img-element
