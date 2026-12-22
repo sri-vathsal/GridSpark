@@ -259,6 +259,16 @@ function LoginFormContent() {
             One shared GridSpark account unlocks both Christmas Edition and New
             Year Edition.
           </p>
+          {nextDestination.includes("try_yours=1") ? (
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-400/10 px-3.5 py-1 text-xs font-medium text-amber-100">
+              <Sparkles className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
+              <span>
+                Sign in to create your own independent{" "}
+                {editionParam === "christmas" ? "Christmas 2026" : "New Year 2027"}{" "}
+                workspace
+              </span>
+            </p>
+          ) : null}
 
           {!isConfigured ? (
             <div className="mt-6 rounded-2xl border border-amber-300/30 bg-amber-500/10 p-4 text-left text-xs leading-relaxed text-amber-100">

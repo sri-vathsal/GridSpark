@@ -43,6 +43,7 @@ import type { PremierePlaybackPayload } from "@/components/premiere/MidnightPrem
 import { safeApiRequest } from "@/lib/client-api";
 import { retryDynamicImport } from "@/lib/lazy-import";
 import { ChunkErrorBoundary } from "@/components/common/ChunkErrorBoundary";
+import { TryYoursCta } from "@/components/share/TryYoursCta";
 
 const MidnightPremiereCinema = dynamic(
   () =>
@@ -95,11 +96,13 @@ const ChristmasSharedExperience = dynamic(
 export function GuestShareClient({
   snapshot,
   giftToken,
-  christmasExperience,
+  christmasExperience = null,
+  isAuthenticated = false,
 }: {
   snapshot: PublicSpaceSnapshot;
   giftToken?: string;
   christmasExperience?: PublicChristmasExperience | null;
+  isAuthenticated?: boolean;
 }) {
   const { space, owner, features, bestieQuiz, bingoBoard } = snapshot;
   const isChristmas = space.edition === "christmas";
@@ -663,7 +666,7 @@ export function GuestShareClient({
 
   return (
     <div
-      className={`relative isolate min-h-[calc(100vh-64px)] overflow-hidden ${
+      className={`relative isolate min-h-[calc(100vh-64px)] overflow-hidden pb-20 sm:pb-10 ${
         isChristmas ? "bg-[#22050b] lg:min-h-[calc(100vh-78px)]" : "bg-[#07091b] px-3 py-8 sm:px-0 sm:py-10"
       }`}
     >
@@ -775,6 +778,13 @@ export function GuestShareClient({
                 </div>
               </form>
             ) : null}
+
+            <TryYoursCta
+              edition="christmas"
+              shareCode={space.share_code}
+              isAuthenticated={isAuthenticated}
+              ownerName={owner.display_name}
+            />
           </div>
         ) : (
         <div className={`${cardSurface} cinema-beat-1 p-6 sm:p-8`}>
@@ -840,6 +850,15 @@ export function GuestShareClient({
           <p className="mt-3 text-xs text-slate-300/90">
             No account needed for guest activities. Private messages are exclusive to The Unsaid Chapter.
           </p>
+
+          <div className="mt-4">
+            <TryYoursCta
+              edition="new-year"
+              shareCode={space.share_code}
+              isAuthenticated={isAuthenticated}
+              ownerName={owner.display_name}
+            />
+          </div>
 
           {reportOpen ? (
             <form

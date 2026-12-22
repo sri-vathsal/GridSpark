@@ -116,6 +116,8 @@ export function EditionWorkspaceClient({
   initialChristmasTab,
   initialNewYearTab,
   initialJoinCode,
+  initialTryYours = false,
+  initialFromShareCode,
 }: {
   edition: SeasonalEdition;
   profile: Profile;
@@ -124,6 +126,8 @@ export function EditionWorkspaceClient({
   initialChristmasTab?: ChristmasSubTabKey;
   initialNewYearTab?: NewYearFeatureKey;
   initialJoinCode?: string;
+  initialTryYours?: boolean;
+  initialFromShareCode?: string;
 }) {
   const router = useRouter();
   const isChristmas = edition === "christmas";
@@ -168,11 +172,14 @@ export function EditionWorkspaceClient({
   );
 
   // Create & Join UI toggles
-  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showCreateForm, setShowCreateForm] = useState(() =>
+    Boolean(initialTryYours)
+  );
   const [newYear, setNewYear] = useState(isChristmas ? 2026 : 2027);
   const [newTitle, setNewTitle] = useState("");
   const [newPasscode, setNewPasscode] = useState("");
   const [creatingSpace, setCreatingSpace] = useState(false);
+  const creatingSpaceRef = useRef(false);
 
   const [joiningSpace, setJoiningSpace] = useState(false);
   const [autoJoined, setAutoJoined] = useState(false);
@@ -354,7 +361,8 @@ export function EditionWorkspaceClient({
 
   const handleCreateSpace = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (creatingSpace) return;
+    if (creatingSpace || creatingSpaceRef.current) return;
+    creatingSpaceRef.current = true;
     setCreatingSpace(true);
     setSpaceMsg(null);
     setSpaceError(null);
@@ -383,8 +391,15 @@ export function EditionWorkspaceClient({
       setNewPasscode("");
       setShowCreateForm(false);
       setSpaceMsg("Workspace created! Share your link with friends.");
-      router.refresh();
+      if (initialTryYours) {
+        router.replace(
+          `/dashboard/${edition}?space=${encodeURIComponent(created.id)}`
+        );
+      } else {
+        router.refresh();
+      }
     } finally {
+      creatingSpaceRef.current = false;
       setCreatingSpace(false);
     }
   };
@@ -737,9 +752,31 @@ export function EditionWorkspaceClient({
         {showCreateForm ? (
           <form
             onSubmit={handleCreateSpace}
-            className="grid gap-3 rounded-2xl border border-white/15 bg-black/30 p-4 sm:grid-cols-4 sm:items-end"
+            data-testid="create-space-form"
+            className="space-y-3 rounded-2xl border border-white/15 bg-black/30 p-4"
           >
-            <div>
+            {initialTryYours ? (
+              <div
+                data-testid="try-yours-creation-banner"
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+                  isChristmas
+                    ? "border-[#e6bc73]/45 bg-[#e6bc73]/12 text-[#fff3d6]"
+                    : "border-violet-300/40 bg-violet-500/15 text-[#ede9fe]"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 shrink-0 text-amber-200" aria-hidden="true" />
+                  <span>
+                    <strong>Create your own {isChristmas ? "Christmas 2026" : "New Year 2027"} workspace</strong>
+                    {initialFromShareCode
+                      ? " — completely private and independent from the link you just viewed."
+                      : "."}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+            <div className="grid gap-3 sm:grid-cols-4 sm:items-end">
+              <div>
               <label className="block text-[11px] font-medium text-slate-200">
                 Season Year
               </label>
@@ -782,20 +819,27 @@ export function EditionWorkspaceClient({
                 className="mt-1 w-full rounded-xl border border-white/15 bg-black/45 px-3 py-2 text-xs text-white"
               />
             </div>
-            <button
-              type="submit"
-              disabled={creatingSpace}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-50 ${
-                isChristmas ? "christmas-gold-cta" : "newyear-hero-cta text-white"
-              }`}
-            >
-              {creatingSpace ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Plus className="h-3.5 w-3.5" />
-              )}
-              <span>{creatingSpace ? "Creating..." : "Create Space"}</span>
-            </button>
+              <button
+                type="submit"
+                disabled={creatingSpace}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-50 ${
+                  isChristmas ? "christmas-gold-cta" : "newyear-hero-cta text-white"
+                }`}
+              >
+                {creatingSpace ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {creatingSpace
+                    ? "Creating..."
+                    : initialTryYours
+                      ? "Create My Workspace"
+                      : "Create Space"}
+                </span>
+              </button>
+            </div>
           </form>
         ) : null}
 

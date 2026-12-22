@@ -18,7 +18,13 @@ const activeChristmasTabSchema = z.enum([
 export default async function ChristmasWorkspacePage({
   searchParams,
 }: {
-  searchParams: Promise<{ space?: string; feature?: string; join?: string }>;
+  searchParams: Promise<{
+    space?: string;
+    feature?: string;
+    join?: string;
+    try_yours?: string;
+    from?: string;
+  }>;
 }) {
   const params = await searchParams;
   const parsedJoin = shareCodeSchema.safeParse(params.join ?? "");
@@ -32,6 +38,10 @@ export default async function ChristmasWorkspacePage({
     ? parsedFeat.data
     : undefined;
 
+  const initialTryYours = params.try_yours === "1";
+  const parsedFrom = shareCodeSchema.safeParse(params.from ?? "");
+  const initialFromShareCode = parsedFrom.success ? parsedFrom.data : undefined;
+
   const data = await getAuthenticatedDashboardBootstrap();
 
   if (!data) {
@@ -39,6 +49,8 @@ export default async function ChristmasWorkspacePage({
     if (initialSpaceId) query.set("space", initialSpaceId);
     if (initialChristmasTab) query.set("feature", initialChristmasTab);
     if (initialJoinCode) query.set("join", initialJoinCode);
+    if (initialTryYours) query.set("try_yours", "1");
+    if (initialFromShareCode) query.set("from", initialFromShareCode);
     const qs = query.toString();
 
     return (
@@ -57,6 +69,8 @@ export default async function ChristmasWorkspacePage({
       initialSpaceId={initialSpaceId}
       initialChristmasTab={initialChristmasTab}
       initialJoinCode={initialJoinCode}
+      initialTryYours={initialTryYours}
+      initialFromShareCode={initialFromShareCode}
     />
   );
 }

@@ -112,20 +112,17 @@ export default async function GuestSharePage({
   // Authenticated participants of this exact Christmas space go to their live workspace
   // (without a legacy ?gift= token); all other authenticated Gmail recipients stay on
   // /p/[shareCode] with their own strictly isolated per-recipient opened/unopened state.
-  let viewerUserId: string | null = null;
-  if (snapshot.space.edition === "christmas") {
-    const session = await getAuthenticatedSession();
-    viewerUserId = session?.user.id ?? null;
-    if (session && !giftToken) {
-      const access = await getChristmasParticipantContext(
-        session.user.id,
-        snapshot.space.id
-      );
-      if (access.ok) {
-        const dest = new URLSearchParams({ space: snapshot.space.id });
-        if (featureParam) dest.set("feature", featureParam);
-        redirect(`/dashboard/christmas?${dest.toString()}`);
-      }
+  const session = await getAuthenticatedSession();
+  const viewerUserId = session?.user.id ?? null;
+  if (snapshot.space.edition === "christmas" && session && !giftToken) {
+    const access = await getChristmasParticipantContext(
+      session.user.id,
+      snapshot.space.id
+    );
+    if (access.ok) {
+      const dest = new URLSearchParams({ space: snapshot.space.id });
+      if (featureParam) dest.set("feature", featureParam);
+      redirect(`/dashboard/christmas?${dest.toString()}`);
     }
   }
 
@@ -143,6 +140,7 @@ export default async function GuestSharePage({
       snapshot={snapshot}
       giftToken={giftToken}
       christmasExperience={christmasExperience}
+      isAuthenticated={Boolean(viewerUserId)}
     />
   );
 }
