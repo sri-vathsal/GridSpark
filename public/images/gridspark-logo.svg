@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="GridSpark Logo">
+  <defs>
+    <linearGradient id="gs-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3c0916" />
+      <stop offset="52%" stop-color="#140c2b" />
+      <stop offset="100%" stop-color="#080c24" />
+    </linearGradient>
+    <linearGradient id="gs-border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7d996" />
+      <stop offset="50%" stop-color="#c4b5fd" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <linearGradient id="gs-tile-xmas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b91c3b" />
+      <stop offset="100%" stop-color="#6b0f22" />
+    </linearGradient>
+    <linearGradient id="gs-tile-forest" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#157a52" />
+      <stop offset="100%" stop-color="#093824" />
+    </linearGradient>
+    <linearGradient id="gs-tile-ny" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#312e81" />
+    </linearGradient>
+    <linearGradient id="gs-spark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff4cc" />
+      <stop offset="48%" stop-color="#f5c96b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <filter id="gs-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="10" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Rounded Emblem -->
+  <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#gs-bg)" stroke="url(#gs-border)" stroke-width="6" />
+  <rect x="34" y="34" width="444" height="444" rx="98" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2" />
+
+  <!-- 2x2 GridSpark Mark -->
+  <!-- Top-Left: Christmas Burgundy -->
+  <rect x="108" y="108" width="132" height="132" rx="34" fill="url(#gs-tile-xmas)" stroke="#f7d996" stroke-opacity="0.45" stroke-width="3" />
+  <!-- Bottom-Left: Forest Emerald -->
+  <rect x="108" y="272" width="132" height="132" rx="34" fill="url(#gs-tile-forest)" stroke="#f7d996" stroke-opacity="0.4" stroke-width="3" />
+  <!-- Bottom-Right: Midnight Violet -->
+  <rect x="272" y="272" width="132" height="132" rx="34" fill="url(#gs-tile-ny)" stroke="#c4b5fd" stroke-opacity="0.5" stroke-width="3" />
+
+  <!-- Top-Right: Radiant 4-Point Spark -->
+  <g filter="url(#gs-glow)">
+    <path d="M338 88 C345 144 360 159 416 166 C360 173 345 188 338 244 C331 188 316 173 260 166 C316 159 331 144 338 88 Z" fill="url(#gs-spark)" />
+  </g>
+  <circle cx="386" cy="118" r="6" fill="#fff7db" opacity="0.9" />
+  <circle cx="290" cy="214" r="4.5" fill="#bae6fd" opacity="0.85" />
+</svg>

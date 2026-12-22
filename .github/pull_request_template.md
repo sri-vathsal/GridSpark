@@ -8,7 +8,7 @@ Fixes # (issue number, if any)
 
 ## Checklist
 
-- [ ] `npm run lint` passes with zero warnings
+- [ ] `npx eslint . --max-warnings=0` passes with zero warnings
 - [ ] `npx tsc --noEmit` passes
 - [ ] `npm run build` passes
 - [ ] `npx tsx --test "tests/*.test.ts"` passes

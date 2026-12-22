@@ -27,10 +27,10 @@ npm run dev
 All of the following must pass with zero errors:
 
 ```bash
-npm run lint        # ESLint — zero warnings
-npx tsc --noEmit    # TypeScript typecheck
-npm run build       # Production build
-npx tsx --test "tests/*.test.ts"  # Unit tests
+npx eslint . --max-warnings=0        # ESLint — zero warnings
+npx tsc --noEmit                     # TypeScript typecheck
+npx tsx --test "tests/*.test.ts"     # Automated unit & security tests
+npm run build                        # Production build
 ```
 
 ### 4. Create a Branch

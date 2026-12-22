@@ -31,6 +31,7 @@ Open a private advisory through GitHub, or contact the repository owner via the 
 - **GitHub Actions CI** — Workflows run with placeholder values only; no real secrets are referenced in workflow files.
 - **Input validation** — All user input is validated with Zod and sanitized before persistence.
 - **Row Level Security** — Supabase RLS policies isolate data per owner and space; `anon`/`PUBLIC` grants are restricted.
+- **Private Media &amp; Shared Link Privacy** — Uploaded Midnight Premiere photos and videos are stored in private buckets with short-lived signed URLs, and `/p/[shareCode]` routes are marked `noindex`.
 
 ## Disclosure
 

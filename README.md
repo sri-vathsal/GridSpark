@@ -1,93 +1,140 @@
-# GridSpark
+<div align="center">
+  <img src="public/images/gridspark-logo.png" alt="GridSpark Logo" width="88" height="88" />
+  <h1>GridSpark</h1>
+  <p><strong>A creative social workspace for sharing seasonal experiences, friendship memories, and interactive celebrations.</strong></p>
 
-**Live Website:** [https://gridspark.online](https://gridspark.online)
-**Repository:** `sri-vathsal/GridSpark`
+  <p>
+    <a href="https://gridspark.online">
+      <img src="https://img.shields.io/badge/Live%20Website-gridspark.online-f59e0b?style=for-the-badge" alt="Live Website" />
+    </a>
+    <a href="https://github.com/sri-vathsal/GridSpark/actions/workflows/ci.yml">
+      <img src="https://github.com/sri-vathsal/GridSpark/actions/workflows/ci.yml/badge.svg" alt="CI Status" />
+    </a>
+    <img src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs" alt="Next.js 15" />
+    <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+  </p>
 
-GridSpark is a creative social workspace for sharing seasonal experiences, friendship memories and interactive celebrations — built as two seasonal editions (Christmas 2026 and New Year 2027) under one shared account and navigation system.
+  <p>
+    <a href="#overview">Overview</a> •
+    <a href="#product-previews">Previews</a> •
+    <a href="#how-gridspark-works">How It Works</a> •
+    <a href="#features">Features</a> •
+    <a href="#technology-stack">Tech Stack</a> •
+    <a href="#getting-started">Getting Started</a> •
+    <a href="#security-and-privacy">Security</a> •
+    <a href="#contributing">Contributing</a>
+  </p>
 
-A festive, privacy-first seasonal social web app where friends exchange appreciation notes, predictions, awards, trivia, and memories through shareable links — no sign-in required for guests.
+  <br />
+  <img src="public/images/gridspark-banner.png" alt="GridSpark — Christmas 2026 and New Year 2027 Banner" width="100%" />
+</div>
 
 ---
 
-## What's Inside
+## Overview
 
-### Christmas 2026 Edition
-- **The Unsaid Chapter** — Anonymous or signed appreciation notes left by friends for the page owner, private by default with owner moderation.
-- **Our Virtual Christmas Tree** — Interactive layered tree where friends hang personalized ornaments, with themes, lights and snowfall toggles.
-- **Friendship Awards** — Fun superlative nominations collected from friends, revealed privately to the owner.
-- **Christmas Unboxing** — Scheduled reveal experience that unwraps the owner's received memories in a celebratory sequence.
+**GridSpark** is a privacy-first seasonal social workspace built around two celebratory editions — **Christmas 2026** and **New Year 2027** — unified under one account and navigation experience at **[gridspark.online](https://gridspark.online)**.
 
-### New Year 2027 Edition
-- **Bestie Check** — "Find out how well your friends really know you." An offline question bank (40 questions across 9 categories) with server-side scoring.
-- **My 2026 Wrapped** — Friends contribute 2026 highlights compiled into shareable recap cards for the owner.
-- **2027 Prediction Bingo** — Interactive 4×4 prediction board where friends stamp predictions and the owner marks what comes true.
-- **2027 Resolution** — Private resolution checklist with optional friend cheer stamps.
-- **Midnight Premiere** — Surprise video upload with signed URLs and a scheduled reveal countdown.
-
-### Sharing & Privacy
-- **Zero-friction guest participation** — Friends join via `?shareCode` links without creating an account.
-- **Private by default** — Submissions are visible only to the page owner unless explicitly revealed.
-- **Row Level Security (RLS)** — Supabase policies isolate data per owner/space.
-- **Server-side rate limiting** — Guest submissions are rate-limited and sanitized before persistence.
+Creators can set up personal or friendship workspaces, customize interactive activities, and share a single link with friends. Guests can explore shared experiences immediately without signing in, interact with supported activities, or tap **Try Yours** to launch their own independent workspace.
 
 ---
 
-## Tech Stack
+## Product Previews
+
+All previews below are captured directly from the live GridSpark application at **[gridspark.online](https://gridspark.online)**.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Christmas 2026 — Homepage</strong><br /><br />
+      <img src="public/images/screenshots/christmas-home.png" alt="GridSpark Christmas 2026 Homepage" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>New Year 2027 — Edition Showcase</strong><br /><br />
+      <img src="public/images/screenshots/new-year-showcase.png" alt="GridSpark New Year 2027 Showcase" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Shared Christmas Workspace &amp; Try Yours CTA</strong><br /><br />
+      <img src="public/images/screenshots/christmas-shared.png" alt="GridSpark Shared Christmas Workspace" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>Shared New Year 2027 — 4×4 Prediction Bingo</strong><br /><br />
+      <img src="public/images/screenshots/new-year-shared-bingo.png" alt="GridSpark 2027 Prediction Bingo" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
+## How GridSpark Works
+
+1. **Sign in** — Authenticate once with Google OAuth or email magic link.
+2. **Choose an edition** — Switch seamlessly between **Christmas 2026** and **New Year 2027**.
+3. **Create a workspace** — Spin up unlimited personal workspaces within the same year, or dedicated 1:1 friendship spaces via **My Friends**.
+4. **Personalize the experience** — Decorate your Virtual Christmas Tree, write Unsaid Chapter notes, wrap scheduled Unboxing gifts, build a Bestie Check quiz, fill a 4×4 Prediction Bingo board, or upload Midnight Premiere media.
+5. **Invite friends** — Share your unique `/p/[shareCode]` workspace link (with optional passcode protection).
+6. **Share memories &amp; Try Yours** — Every recipient gets an independent first-time opened state, and any visitor can tap **Try Yours** to create their own separate workspace in the same edition.
+
+---
+
+## Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Christmas 2026 Edition</h3>
+      <ul>
+        <li><strong>The Unsaid Chapter</strong> — Private friendship notes with sealed-note reveals and per-recipient open tracking.</li>
+        <li><strong>Our Virtual Christmas Tree</strong> — Collaborative festive tree with 5 themes, lights, snowfall, ornaments, and optimistic concurrency.</li>
+        <li><strong>Friendship Awards</strong> — Curated and custom superlative certificates with download support.</li>
+        <li><strong>Christmas Unboxing</strong> — Gift messages with scheduled countdown unlock times, reveal animations, and private replies.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>New Year 2027 Edition</h3>
+      <ul>
+        <li><strong>Bestie Check</strong> — Customizable friendship trivia powered by a 40-question bank and server-side scoring.</li>
+        <li><strong>2027 Prediction Bingo</strong> — Responsive 4×4 square Bingo card across desktop and mobile with line detection and automatic saving.</li>
+        <li><strong>2027 Resolution</strong> — Personal resolution tracker with category filters and completion progress.</li>
+        <li><strong>Midnight Premiere (Our Story)</strong> — Private photo/video reveal studio with timezone-aware midnight countdowns and signed media URLs.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+### Shared Platform Capabilities
+- **Unlimited Same-Year Workspaces** — Create multiple independent Christmas 2026 or New Year 2027 workspaces without overwriting older history.
+- **Per-Recipient Tracking** — Opening a shared note or gift tracks state per authenticated recipient rather than globally across visitors.
+- **Try Yours Visitor Flow** — Highlighted edition-themed CTA on shared workspaces routes visitors through authentication directly into creating their own independent workspace.
+- **7-Step Interactive Onboarding** — First-visit guided walkthrough with spotlighting, skip/replay controls, and keyboard accessibility.
+
+---
+
+## Technology Stack
 
 | Layer | Technology |
 |-------|------------|
-| Framework | Next.js 15 (App Router, TypeScript) |
-| Styling | Tailwind CSS + CSS Custom Properties + CSS Animations |
+| Framework | Next.js 15 (App Router, React 19) |
+| Language | TypeScript 5.8 (strict mode) |
+| Styling | Tailwind CSS 4 + CSS custom properties &amp; GPU-friendly animations |
 | Icons | Lucide Icons (`lucide-react`) |
-| Backend & Auth | Supabase (PostgreSQL + Auth + Row Level Security) |
+| Backend &amp; Auth | Supabase (PostgreSQL, Auth, Row Level Security, Private Storage) |
 | Validation | Zod (`zod`) |
-| Deployment | Vercel |
-| Tests | `tsx` unit tests (`tests/*.test.ts`) |
+| Testing | Node test runner via `tsx` (`tests/*.test.ts`) |
+| Hosting &amp; CI | Vercel (`gridspark.online`) + GitHub Actions |
 
 ---
 
-## Repository Health
-
-- `npm run lint` — ESLint with zero warnings
-- `npx tsc --noEmit` — TypeScript typecheck clean
-- `npm run build` — Production build compiles all routes
-- `npx tsx --test "tests/*.test.ts"` — Unit tests passing
-- GitHub Actions CI runs lint, typecheck, tests and build on every push/PR to `main`
-- Scheduled uptime workflow probes `https://gridspark.online/api/health` every 6 hours
-
----
-
-## Project Structure
-
-```text
-├── .github/              # GitHub Actions workflows & issue templates
-├── public/               # Hero images, seasonal videos, favicons
-├── src/
-│   ├── app/              # Next.js App Router routes
-│   ├── components/       # UI components (layout, ui, cinema, share, dashboard)
-│   ├── lib/              # Supabase clients, safety, auth, editions, rate-limiting
-│   └── types/            # TypeScript domain & database types
-├── supabase/
-│   └── migrations/       # SQL schema & RLS policy migrations (0001–0008)
-├── tests/                # Unit tests (security, validation, onboarding)
-├── .env.example          # Required environment variables (placeholders only)
-├── .env.production.example # Production environment template (placeholders only)
-├── DATABASE_PLAN.md      # Supabase schema & RLS permissions matrix
-├── DESIGN_SYSTEM.md      # Visual tokens
-├── PROJECT_SPEC.md       # Product & functional requirements
-└── PRODUCTION_LAUNCH_GUIDE.md # Production launch & env setup guide
-```
-
----
-
-## Local Development
+## Getting Started
 
 ### Prerequisites
-- Node.js 22 LTS
-- npm
-- A Supabase project (free tier compatible)
+- **Node.js 22 LTS** and **npm**
+- A **Supabase** project (free tier supported)
 
-### Setup
+### Local Setup
 
 1. **Clone the repository**
    ```bash
@@ -104,66 +151,79 @@ A festive, privacy-first seasonal social web app where friends exchange apprecia
    ```bash
    cp .env.example .env.local
    ```
-   Edit `.env.local` and fill in your Supabase project credentials. All values in `.env.example` are placeholders — never commit real secrets.
+   Fill in `.env.local` with your own Supabase project credentials. All values in `.env.example` and `.env.production.example` are placeholders — never commit real secrets.
 
-4. **Run the development server**
+   | Variable | Purpose |
+   |----------|---------|
+   | `NEXT_PUBLIC_APP_URL` | Public application URL (e.g. `http://localhost:3000`) |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anonymous key |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Server-only service role key (never exposed to clients) |
+   | `GUEST_RATE_LIMIT_SALT` | 64-character hex salt for hashed guest rate limiting |
+
+4. **Start the development server**
    ```bash
    npm run dev
    ```
    Open [http://localhost:3000](http://localhost:3000).
 
-5. **Quality checks**
+5. **Run verification checks**
    ```bash
-   npm run lint        # ESLint (zero warnings)
-   npx tsc --noEmit    # TypeScript typecheck
-   npm run build       # Production build
-   npx tsx --test "tests/*.test.ts"  # Unit tests
+   npx eslint . --max-warnings=0
+   npx tsc --noEmit
+   npx tsx --test "tests/*.test.ts"
+   npm run build
    ```
 
-### Environment Variables
+---
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `NEXT_PUBLIC_APP_URL` | Public application URL | `http://localhost:3000` |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | `https://your-project.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anon key | `your-anon-key` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only service role key (bypasses RLS) | `your-service-role-key` |
-| `GUEST_RATE_LIMIT_SALT` | 64-char hex salt for rate-limit hashing | 32 random bytes as hex |
+## Project Structure
 
-See `.env.example` for the local template and `.env.production.example` for production (placeholders only).
+```text
+├── .github/                  # CI & uptime workflows, issue & PR templates
+├── public/
+│   └── images/               # GridSpark brand assets, hero art, and live screenshots
+├── src/
+│   ├── app/                  # Next.js App Router pages, API routes, manifest, SEO
+│   ├── components/           # UI components (cinema, dashboard, onboarding, share, layout)
+│   ├── lib/                  # Auth helpers, Supabase clients, Zod safety, rate limits
+│   └── types/                # Domain and database TypeScript definitions
+├── supabase/
+│   └── migrations/           # Ordered SQL migrations (0001–0014) & RLS policies
+├── tests/                    # Automated security, validation, onboarding & flow tests
+├── CONTRIBUTING.md           # Contribution guide
+├── SECURITY.md               # Security practices & vulnerability reporting
+├── DATABASE_PLAN.md          # Schema & RLS reference
+├── DESIGN_SYSTEM.md          # Visual design tokens
+└── PRODUCTION_LAUNCH_GUIDE.md
+```
 
 ---
 
-## Deployment
+## Security and Privacy
 
-GridSpark is deployed on **Vercel** and served at [https://gridspark.online](https://gridspark.online). Production environment variables are configured in the Vercel project settings (never in the repository). Supabase is the backend and auth provider.
+GridSpark is built with defense-in-depth data isolation:
+- **Row Level Security (RLS)** on Supabase tables with restricted `anon` / `PUBLIC` privileges.
+- **Server-only secrets** (`SUPABASE_SERVICE_ROLE_KEY`, `GUEST_RATE_LIMIT_SALT`) isolated behind `import "server-only"`.
+- **Private media buckets** (`midnight-premiere-videos`, `midnight-premiere-photos`) accessed strictly via short-lived signed URLs.
+- **Input validation &amp; rate limiting** using strict Zod schemas, magic-byte image checks, and hashed server-side rate limits.
+- **Search-engine privacy** via `noindex` headers/metadata on `/p/[shareCode]` shared links.
 
-See `PRODUCTION_LAUNCH_GUIDE.md` for the full production launch checklist, including Supabase migrations (0001–0008) and the private `midnight-premiere-videos` storage bucket.
-
----
-
-## Security
-
-GridSpark follows a privacy-first design:
-- Server-only secrets (`SUPABASE_SERVICE_ROLE_KEY`, `GUEST_RATE_LIMIT_SALT`) never enter the client bundle, enforced by `import "server-only"`.
-- GitHub Actions CI runs with placeholder values only — no real secrets are stored in workflow files.
-- All user input is validated with Zod and sanitized before persistence.
-
-If you discover a security issue, please see [SECURITY.md](./SECURITY.md) for responsible disclosure instructions.
+For vulnerability disclosure instructions, see [SECURITY.md](./SECURITY.md).
 
 ---
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for how to report bugs, suggest features, and submit pull requests.
+Contributions, bug reports, and feature ideas are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request, or use the templates in [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/).
 
 ---
 
-## License
-
-This project is provided as-is. See the repository for any licensing information.
-
----
-
-**GridSpark** — sharing seasonal experiences, friendship memories and interactive celebrations.  
-[https://gridspark.online](https://gridspark.online)
+<div align="center">
+  <p><strong>GridSpark</strong> — Christmas 2026 &amp; New Year 2027</p>
+  <p>
+    <a href="https://gridspark.online">Live Website</a> •
+    <a href="./CONTRIBUTING.md">Contributing</a> •
+    <a href="./SECURITY.md">Security Policy</a>
+  </p>
+</div>
