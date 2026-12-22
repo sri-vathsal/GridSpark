@@ -154,7 +154,9 @@ export function ChristmasSharedExperience({
                     ) : null}
                   </div>
                   <span className="shrink-0 text-[11px] text-slate-300/75">
-                    {new Date(note.created_at).toLocaleDateString("en-IN")}
+                    {new Date(note.created_at).toLocaleDateString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                    })}
                   </span>
                 </div>
 

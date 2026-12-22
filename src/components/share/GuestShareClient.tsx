@@ -696,13 +696,13 @@ export function GuestShareClient({
       <div
         className={
           isChristmas
-            ? "relative z-10 mx-auto w-[94%] max-w-[1560px] space-y-6 py-8"
-            : "relative z-10 mx-auto w-full max-w-[1560px] space-y-6 sm:w-[94%]"
+            ? "relative z-10 mx-auto w-[94%] max-w-[1560px] space-y-5 py-4 sm:space-y-6 sm:py-8"
+            : "relative z-10 mx-auto w-full max-w-[1560px] space-y-5 sm:w-[94%] sm:space-y-6"
         }
       >
         {/* Header Island — matches EditionWorkspaceClient.tsx 1:1 on Christmas */}
         {isChristmas ? (
-          <div className="poly-snow-island border-[#ebc27a]/55 p-5 sm:p-7 space-y-5">
+          <div className="poly-snow-island border-[#ebc27a]/55 p-4 sm:p-7 space-y-4 sm:space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-2">
                 <Link
@@ -787,7 +787,7 @@ export function GuestShareClient({
             />
           </div>
         ) : (
-        <div className={`${cardSurface} cinema-beat-1 p-6 sm:p-8`}>
+        <div className={`${cardSurface} cinema-beat-1 p-4 sm:p-8`}>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <span
@@ -1398,6 +1398,7 @@ export function GuestShareClient({
                                 {new Date(a.created_at).toLocaleString("en-IN", {
                                   dateStyle: "medium",
                                   timeStyle: "short",
+                                  timeZone: "Asia/Kolkata",
                                 })}
                               </span>
                             </div>
@@ -1604,6 +1605,7 @@ export function GuestShareClient({
                                 {new Date(s.created_at).toLocaleString("en-IN", {
                                   dateStyle: "medium",
                                   timeStyle: "short",
+                                  timeZone: "Asia/Kolkata",
                                 })}
                               </span>
                             </div>
