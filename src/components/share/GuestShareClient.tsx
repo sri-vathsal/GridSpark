@@ -45,6 +45,9 @@ import { retryDynamicImport } from "@/lib/lazy-import";
 import { ChunkErrorBoundary } from "@/components/common/ChunkErrorBoundary";
 import { TryYoursCta } from "@/components/share/TryYoursCta";
 import { VisitorTracker } from "@/components/share/VisitorTracker";
+import { SharedVisitorHero } from "@/components/share/SharedVisitorHero";
+import { DEFAULT_STAR_GREETING } from "@/lib/virtual-tree";
+import { DEFAULT_PREMIERE_EXPERIENCE } from "@/lib/premiere-experience";
 
 const MidnightPremiereCinema = dynamic(
   () =>
@@ -203,14 +206,24 @@ export function GuestShareClient({
         ? {
             unlocked: snapshot.midnightPremiere.isUnlocked,
             hasVideo: snapshot.midnightPremiere.hasVideo,
+            photoCount: snapshot.midnightPremiere.photoCount,
+            premiereTitle: snapshot.midnightPremiere.premiereTitle ?? undefined,
             unlockAt: snapshot.midnightPremiere.unlockAt,
             premiereTimezone: snapshot.midnightPremiere.premiereTimezone,
             serverNow: snapshot.midnightPremiere.serverNow,
             playbackUrl: null,
-            greetingMessage: null,
+            greetingMessage: snapshot.midnightPremiere.greetingMessage ?? null,
             durationSeconds: null,
             slides: [],
-            experience: null,
+            experience: snapshot.midnightPremiere.openingMessage
+              ? {
+                  ...DEFAULT_PREMIERE_EXPERIENCE,
+                  premiere_title:
+                    snapshot.midnightPremiere.premiereTitle ??
+                    DEFAULT_PREMIERE_EXPERIENCE.premiere_title,
+                  opening_message: snapshot.midnightPremiere.openingMessage,
+                }
+              : null,
             reactions: [],
           }
         : null
@@ -255,6 +268,114 @@ export function GuestShareClient({
     isChristmas || activeTab === "virtual_christmas_tree"
       ? null
       : featureConfigMap.get(activeTab)?.custom_prompt;
+
+  const availableTabKeys = useMemo(
+    () => availableTabs.map((t) => t.key),
+    [availableTabs]
+  );
+
+  const sealedNotesCount = useMemo(
+    () =>
+      isChristmas && christmasExperience
+        ? christmasExperience.unsaidNotes.filter((n) => !n.is_opened).length
+        : 0,
+    [isChristmas, christmasExperience]
+  );
+
+  const giftsCount = useMemo(
+    () =>
+      isChristmas && christmasExperience
+        ? christmasExperience.gifts.length
+        : 0,
+    [isChristmas, christmasExperience]
+  );
+
+  const { personalMessage, personalMessageSourceLabel } = useMemo(() => {
+    if (isChristmas) {
+      const openedNote = christmasExperience?.unsaidNotes.find(
+        (n) => n.is_opened && Boolean(n.message?.trim())
+      );
+      if (openedNote?.message) {
+        return {
+          personalMessage: openedNote.message,
+          personalMessageSourceLabel: "From The Unsaid Chapter",
+        };
+      }
+      const treeGreeting =
+        christmasExperience?.virtualTreeConfig?.star_greeting?.trim();
+      if (treeGreeting) {
+        return {
+          personalMessage: treeGreeting,
+          personalMessageSourceLabel: "Christmas Star Greeting",
+        };
+      }
+      return {
+        personalMessage: DEFAULT_STAR_GREETING,
+        personalMessageSourceLabel: "Christmas Greeting",
+      };
+    }
+
+    const premiereGreeting =
+      premierePlayback?.greetingMessage?.trim() ||
+      snapshot.midnightPremiere?.greetingMessage?.trim();
+    if (premiereGreeting) {
+      return {
+        personalMessage: premiereGreeting,
+        personalMessageSourceLabel: "Midnight Premiere Greeting",
+      };
+    }
+
+    const premiereOpening =
+      premierePlayback?.experience?.opening_message?.trim() ||
+      snapshot.midnightPremiere?.openingMessage?.trim();
+    if (premiereOpening) {
+      return {
+        personalMessage: premiereOpening,
+        personalMessageSourceLabel: "Our Story Opening Message",
+      };
+    }
+
+    const customPromptFeature = availableTabs.find((t) => {
+      if (t.key === "virtual_christmas_tree") return false;
+      return Boolean(featureConfigMap.get(t.key)?.custom_prompt?.trim());
+    });
+    const customPrompt =
+      customPromptFeature && customPromptFeature.key !== "virtual_christmas_tree"
+        ? featureConfigMap.get(customPromptFeature.key)?.custom_prompt?.trim()
+        : null;
+    if (customPrompt) {
+      return {
+        personalMessage: customPrompt,
+        personalMessageSourceLabel: `${customPromptFeature?.title ?? "Personal"} Note`,
+      };
+    }
+
+    return {
+      personalMessage: `Wishing you an unforgettable ${space.season_year}! I put together this special space with memories, predictions, and surprises just for us.`,
+      personalMessageSourceLabel: `New Year ${space.season_year} Note`,
+    };
+  }, [
+    availableTabs,
+    christmasExperience,
+    featureConfigMap,
+    isChristmas,
+    premierePlayback,
+    snapshot.midnightPremiere,
+    space.season_year,
+  ]);
+
+  const handleSelectExperience = (
+    key: ChristmasSubTabKey | NewYearFeatureKey
+  ) => {
+    setActiveTab(key);
+    setFeedback(null);
+    if (typeof document !== "undefined") {
+      const target = document.getElementById("shared-experience-workspace");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
 
   // Tell TopNav to render the exact burgundy Christmas header on Christmas share links
   useEffect(() => {
@@ -302,7 +423,16 @@ export function GuestShareClient({
   };
 
   useEffect(() => {
-    if (isChristmas || activeTab !== "midnight_premiere" || !passcodeUnlocked) {
+    if (isChristmas || !passcodeUnlocked) {
+      return;
+    }
+    const shouldPrefetchUnlockedPremiere =
+      space.has_passcode &&
+      Boolean(snapshot.midnightPremiere?.isUnlocked) &&
+      availableTabKeys.includes("midnight_premiere") &&
+      !premierePlayback?.greetingMessage &&
+      !premierePlayback?.experience;
+    if (activeTab !== "midnight_premiere" && !shouldPrefetchUnlockedPremiere) {
       return;
     }
     void fetchPremierePlayback();
@@ -667,8 +797,8 @@ export function GuestShareClient({
 
   return (
     <div
-      className={`relative isolate min-h-[calc(100vh-64px)] overflow-hidden pb-20 sm:pb-10 ${
-        isChristmas ? "bg-[#22050b] lg:min-h-[calc(100vh-78px)]" : "bg-[#07091b] px-3 py-8 sm:px-0 sm:py-10"
+      className={`relative isolate min-h-[calc(100vh-64px)] overflow-x-hidden pb-20 sm:pb-10 ${
+        isChristmas ? "bg-[#22050b] lg:min-h-[calc(100vh-78px)]" : "bg-[#07091b] px-3 py-4 sm:px-0 sm:py-8"
       }`}
     >
       <VisitorTracker sourceType="share_link" sourceCode={space.share_code} />
@@ -979,6 +1109,23 @@ export function GuestShareClient({
           </form>
         ) : (
           <>
+            <SharedVisitorHero
+              shareCode={space.share_code}
+              edition={space.edition}
+              ownerName={owner.display_name}
+              spaceTitle={space.title}
+              personalMessage={personalMessage}
+              personalMessageSourceLabel={personalMessageSourceLabel}
+              sealedNotesCount={sealedNotesCount}
+              giftsCount={giftsCount}
+              premiereLocked={
+                !isChristmas && Boolean(snapshot.midnightPremiere && !snapshot.midnightPremiere.isUnlocked)
+              }
+              availableTabKeys={availableTabKeys}
+              activeTab={activeTab}
+              onSelectExperience={handleSelectExperience}
+            />
+
             {/* Feature Selector — Large tactile cards on mobile, sleek pills on sm+ */}
             <div
               role="tablist"
@@ -1095,10 +1242,11 @@ export function GuestShareClient({
 
             {/* Active Feature Workspace — zero extra outer box on Christmas so every tab matches owner 1:1 */}
             <div
+              id="shared-experience-workspace"
               className={
                 isChristmas && christmasExperience
-                  ? ""
-                  : `${featureSurface} p-6 sm:p-8 lg:p-10`
+                  ? "scroll-mt-4"
+                  : `${featureSurface} scroll-mt-4 p-4 sm:p-8 lg:p-10`
               }
             >
               {activeCustomPrompt ? (

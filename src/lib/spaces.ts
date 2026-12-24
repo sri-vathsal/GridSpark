@@ -12,6 +12,7 @@ import type {
 } from "@/types/domain";
 import type { ServerSupabaseClient } from "@/lib/supabase/server";
 import { CHRISTMAS_TOGGLEABLE_FEATURES, NEW_YEAR_FEATURES } from "@/lib/editions";
+import { parsePremiereExperienceConfig } from "@/lib/premiere-experience";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { generateShareCode, hashSpacePasscode } from "@/lib/passcode";
 import {
@@ -497,7 +498,7 @@ export const getPublicSpaceSnapshot = cache(async function getPublicSpaceSnapsho
       .maybeSingle(),
     admin
       .from("space_features")
-      .select("feature_key, is_enabled, custom_prompt")
+      .select("feature_key, is_enabled, custom_prompt, config_json")
       .eq("space_id", space.id)
       .eq("owner_id", space.owner_id),
   ]);
@@ -510,7 +511,8 @@ export const getPublicSpaceSnapshot = cache(async function getPublicSpaceSnapsho
   let midnightPremiere: PublicSpaceSnapshot["midnightPremiere"] = null;
 
   if (space.edition === "new-year") {
-    const [{ data: quiz }, { data: board }, { count: videoCount }, resListRes] =
+    const unlocked = isRevealUnlocked(space);
+    const [{ data: quiz }, { data: board }, { data: premiereVideo }, resListRes] =
       await Promise.all([
         admin
           .from("bestie_quizzes")
@@ -526,9 +528,10 @@ export const getPublicSpaceSnapshot = cache(async function getPublicSpaceSnapsho
           .maybeSingle(),
         admin
           .from("midnight_premiere_videos")
-          .select("id", { head: true, count: "exact" })
+          .select("id, greeting_message")
           .eq("space_id", space.id)
-          .eq("owner_id", space.owner_id),
+          .eq("owner_id", space.owner_id)
+          .maybeSingle(),
         !hasPasscode
           ? admin
               .from("resolutions")
@@ -590,12 +593,32 @@ export const getPublicSpaceSnapshot = cache(async function getPublicSpaceSnapsho
       publicResolutions = resListRes.data ?? [];
     }
 
+    const premiereFeatureRow = (features ?? []).find(
+      (f) => f.feature_key === "midnight_premiere"
+    );
+    const experienceCfg = parsePremiereExperienceConfig(
+      premiereFeatureRow?.config_json
+    );
+    const canExposeUnlockedPremiereMeta = !hasPasscode && unlocked;
+
     midnightPremiere = {
-      hasVideo: (videoCount ?? 0) > 0,
+      hasVideo: Boolean(premiereVideo),
       unlockAt: space.unlock_at,
       premiereTimezone: space.premiere_timezone ?? "Asia/Kolkata",
-      isUnlocked: isRevealUnlocked(space),
+      isUnlocked: unlocked,
       serverNow: new Date().toISOString(),
+      premiereTitle: canExposeUnlockedPremiereMeta
+        ? experienceCfg.premiere_title
+        : null,
+      greetingMessage: canExposeUnlockedPremiereMeta
+        ? (premiereVideo?.greeting_message ?? null)
+        : null,
+      openingMessage: canExposeUnlockedPremiereMeta
+        ? experienceCfg.opening_message
+        : null,
+      photoCount: canExposeUnlockedPremiereMeta
+        ? experienceCfg.slides.length
+        : undefined,
     };
   }
 

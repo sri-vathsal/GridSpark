@@ -131,6 +131,10 @@ export interface PublicSpaceSnapshot {
     premiereTimezone: string;
     isUnlocked: boolean;
     serverNow: string;
+    premiereTitle?: string | null;
+    greetingMessage?: string | null;
+    openingMessage?: string | null;
+    photoCount?: number;
   } | null;
   owner: {
     display_name: string;
