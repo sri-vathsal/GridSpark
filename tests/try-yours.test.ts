@@ -82,9 +82,9 @@ describe("Try Yours shared-link creation flow", () => {
     assert.ok(guestSrc.includes('edition="christmas"'));
     assert.ok(guestSrc.includes('edition="new-year"'));
 
-    // Hero CTA + floating sticky CTA present
+    // Hero CTA present, floating sticky CTA removed
     assert.ok(ctaSrc.includes('data-testid="try-yours-primary-cta"'));
-    assert.ok(ctaSrc.includes('data-testid="try-yours-floating-cta"'));
+    assert.equal(ctaSrc.includes('data-testid="try-yours-floating-cta"'), false);
     assert.ok(ctaSrc.includes("Try Yours"));
 
     // Edition-specific styles and prefers-reduced-motion override exist

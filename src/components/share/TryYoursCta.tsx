@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { ArrowRight, Snowflake, Sparkles, Wand2 } from "lucide-react";
 import { buildTryYoursActionHref } from "@/lib/try-yours";
 import type { SeasonalEdition } from "@/types/domain";
@@ -20,42 +18,6 @@ export function TryYoursCta({
 }) {
   const isChristmas = edition === "christmas";
   const href = buildTryYoursActionHref(edition, shareCode, isAuthenticated);
-
-  const primaryBtnWrapRef = useRef<HTMLDivElement | null>(null);
-  const [showFloating, setShowFloating] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const updateFloatingVisibility = () => {
-      const node = primaryBtnWrapRef.current;
-      if (!node) return;
-      const rect = node.getBoundingClientRect();
-      // Show floating CTA as soon as the primary Try Yours button scrolls behind/above the top bar
-      setShowFloating(rect.bottom < 72);
-    };
-
-    updateFloatingVisibility();
-    window.addEventListener("scroll", updateFloatingVisibility, { passive: true });
-    window.addEventListener("resize", updateFloatingVisibility, { passive: true });
-
-    let observer: IntersectionObserver | null = null;
-    if (primaryBtnWrapRef.current && typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(updateFloatingVisibility, {
-        threshold: [0, 0.25, 1],
-      });
-      observer.observe(primaryBtnWrapRef.current);
-    }
-
-    return () => {
-      window.removeEventListener("scroll", updateFloatingVisibility);
-      window.removeEventListener("resize", updateFloatingVisibility);
-      observer?.disconnect();
-    };
-  }, []);
 
   const btnThemeClass = isChristmas
     ? "try-yours-btn-christmas border-[#fde68a]/85 text-white"
@@ -103,7 +65,6 @@ export function TryYoursCta({
           </div>
 
           <div
-            ref={primaryBtnWrapRef}
             className="relative inline-flex shrink-0 items-center justify-center sm:justify-end"
           >
             <Sparkles
@@ -137,39 +98,6 @@ export function TryYoursCta({
           </div>
         </div>
       </div>
-
-      {/* Tasteful Sticky / Floating CTA while scrolling (portaled to body, respects mobile safe-area) */}
-      {mounted
-        ? createPortal(
-            <div
-              aria-hidden={!showFloating}
-              className={`pointer-events-none fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] right-3 z-[60] flex justify-end transition-all duration-300 sm:bottom-6 sm:right-6 ${
-                showFloating
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-4 opacity-0"
-              }`}
-            >
-              <Link
-                href={href}
-                tabIndex={showFloating ? 0 : -1}
-                data-testid="try-yours-floating-cta"
-                className={`pointer-events-auto group inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-extrabold tracking-wide shadow-2xl backdrop-blur-md transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200 sm:gap-2 sm:px-6 sm:py-3 sm:text-sm ${btnThemeClass}`}
-              >
-                {isChristmas ? (
-                  <Snowflake className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
-                )}
-                <span>Try Yours</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-1 sm:h-4 sm:w-4"
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>,
-            document.body
-          )
-        : null}
     </>
   );
 }
